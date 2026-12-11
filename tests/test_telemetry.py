@@ -61,9 +61,23 @@ def test_percentile_is_nearest_rank(values, q, expected):
     assert telemetry._percentile(values, q) == expected
 
 
-def test_bucket_copy_wins_over_bundled_copy():
+def test_the_newer_copy_wins_whichever_it_is(tmp_path, monkeypatch):
+    bundled = tmp_path / "telemetry.json"
+    bundled.write_text(json.dumps({**telemetry.EMPTY, "exported": "2026-12-11T20:00+00:00"}), encoding="utf-8")
+    monkeypatch.setattr(telemetry, "FILE", bundled)
     store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "exported": "2026-11-20T00:00+00:00"}))
-    assert telemetry.snapshot()["exported"] == "2026-11-20T00:00+00:00"
+    assert telemetry.snapshot()["exported"] == "2026-12-11T20:00+00:00"  # a snapshot pushed to main is live on deploy
+    telemetry.reset()
+    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "exported": "2026-12-12T09:00+00:00"}))
+    assert telemetry.snapshot()["exported"] == "2026-12-12T09:00+00:00"  # an upload newer than the image is live too
+
+
+def test_the_bucket_copy_wins_a_tie(tmp_path, monkeypatch):
+    bundled = tmp_path / "telemetry.json"
+    bundled.write_text(json.dumps({**telemetry.EMPTY, "exported": "2026-12-11T20:00+00:00", "note": "bundled"}), encoding="utf-8")
+    monkeypatch.setattr(telemetry, "FILE", bundled)
+    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "exported": "2026-12-11T20:00+00:00", "note": "bucket"}))
+    assert telemetry.snapshot()["note"] == "bucket"
 
 
 def test_usage_counts_the_shared_tester_login_and_says_how_much_came_from_it():
@@ -178,8 +192,11 @@ def test_review_outcomes_count_a_brief_once_by_its_latest_decision_and_leave_wai
     assert (out["briefs"], out["approved"], out["rejected"]) == (4, 2, 2)
 
 
+NEWER = "9999-01-01T00:00+00:00"  # a test snapshot in the bucket newer than the bundled one, so the app serves it
+
+
 def test_eval_endpoint_filters_runs_by_lane():
-    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "latest": [
+    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "exported": NEWER, "latest": [
         {"lane": "briefing", "system": "a"}, {"lane": "forecast", "system": "b"}, {"lane": "all", "system": "c"}]}))
     latest = signed_in("dev-forecast-analyst").get("/api/telemetry").json()["latest"]
     assert [r["system"] for r in latest] == ["b", "c"]
@@ -191,7 +208,7 @@ CASES = {"generated": "2026-11-22T10:00:00+00:00", "systems": [
 
 
 def _with_cases():
-    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "cases": CASES}))
+    store.backend().write(telemetry.BUCKET_KEY, json.dumps({**telemetry.EMPTY, "exported": NEWER, "cases": CASES}))
 
 
 def test_cases_go_to_analysts_in_their_lane_and_to_the_tester_only():

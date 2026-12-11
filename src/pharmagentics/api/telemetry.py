@@ -1,7 +1,7 @@
 """Telemetry for the hosted app, as aggregates only: golden-set scores exported from MLflow, and live use.
 
 The image holds no MLflow store, so the scores come from `telemetry/eval.json` in the state bucket (pushed by
-`deploy/gcp.py telemetry`), else the copy bundled at build time. Live use is computed from the stored UAT events,
+`deploy/gcp.py telemetry`) or the copy bundled at build time, whichever was exported later. Live use is computed from the stored UAT events,
 agent jobs and feedback; the test login's traffic is left out and only counted.
 """
 from __future__ import annotations
@@ -56,16 +56,23 @@ def reset() -> None:
 
 
 def _read_snapshot() -> dict:
+    """The newer of the two copies by export time: the bucket's (`gcp.py telemetry`) and the one bundled in the image.
+    A snapshot committed to main is live once the app deploys, with no upload; an upload is live within the cache time."""
+    bucket = bundled = None
     try:
         text = store.backend().read(BUCKET_KEY)
         if text:
-            return json.loads(text)
+            bucket = json.loads(text)
     except Exception:  # noqa: BLE001 - an unreadable bucket copy falls back to the bundled one
         logger.exception("Telemetry snapshot not read from the state store")
     try:
-        return json.loads(FILE.read_text(encoding="utf-8"))
+        bundled = json.loads(FILE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        pass
+    copies = [c for c in (bucket, bundled) if isinstance(c, dict)]
+    if not copies:
         return dict(EMPTY)
+    return max(copies, key=lambda c: c.get("exported") or "")  # ISO times compare as text; the bucket wins a tie
 
 
 def snapshot() -> dict:

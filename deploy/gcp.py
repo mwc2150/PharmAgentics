@@ -295,19 +295,30 @@ def feedback(c: Ctx) -> None:
 
 
 def telemetry(c: Ctx, stores: list[str] | None = None) -> None:
-    """Export the golden-set scores and upload them; the app reads them within 5 minutes. `stores` are MLflow stores to
-    read (worktrees keep their own); without any, the local eval/mlflow/mlflow.db."""
-    if not stores and not (ROOT / "eval" / "mlflow" / "mlflow.db").is_file():
-        print("No local MLflow store (eval/mlflow/mlflow.db): the app keeps its current scores.")
+    """Add this checkout's golden-set scores to the committed snapshot and upload it; the app reads it within 5 minutes.
+
+    Each checkout's MLflow store holds only the runs made there, so nothing is rebuilt from it alone: the live copy is
+    merged into src/pharmagentics/api/telemetry.json, then this store's runs are merged in (per system and lane the
+    newer run wins; held-out and planted rows are kept). Commit that file afterwards: a committed snapshot goes live
+    with the next app deploy even with no upload, because the app serves whichever copy was exported later.
+    `stores` are MLflow stores to read (worktrees keep their own); without any, the local eval/mlflow/mlflow.db."""
+    local_store = ROOT / "eval" / "mlflow" / "mlflow.db"
+    if not stores and not local_store.is_file():
+        print("No local MLflow store (eval/mlflow/mlflow.db): nothing to add.")
         return
-    out = ROOT / "local" / "telemetry-eval.json"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    if stores:
-        subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; from eval.harness.telemetry_export import export; "
-                        "export(Path(sys.argv[1]), stores=[Path(s) for s in sys.argv[2:]])", str(out), *stores], cwd=ROOT, check=True)
-    else:
-        subprocess.run([sys.executable, "-m", "eval.harness.telemetry_export", str(out)], cwd=ROOT, check=True)
-    c.gc("storage", "cp", str(out), f"gs://{c.bucket}/telemetry/eval.json", "--content-type=application/json")
+    live_copy = c.gc("storage", "cat", f"gs://{c.bucket}/telemetry/eval.json", check=False, quiet_fail=True)
+    merged = ROOT / "local" / "telemetry-live.json"
+    merged.parent.mkdir(parents=True, exist_ok=True)
+    merged.write_text(live_copy or "{}", encoding="utf-8")
+    script = ("import json, sys; from pathlib import Path; from eval.harness.telemetry_export import export, merge; "
+              "snap = Path(sys.argv[1]); live = json.loads(Path(sys.argv[2]).read_text() or '{}'); "
+              "repo = json.loads(snap.read_text()) if snap.is_file() else {}; "
+              "snap.write_text(json.dumps(merge(repo, live) if live and repo else (repo or live), indent=1) + '\\n'); "
+              "export(snap, stores=[Path(s) for s in sys.argv[3:]] or None)")
+    subprocess.run([sys.executable, "-c", script, str(TELEMETRY_SNAPSHOT), str(merged), *(stores or [])], cwd=ROOT, check=True)
+    c.gc("storage", "cp", str(TELEMETRY_SNAPSHOT), f"gs://{c.bucket}/telemetry/eval.json", "--content-type=application/json")
+    print(f"Uploaded. Commit {TELEMETRY_SNAPSHOT.relative_to(ROOT).as_posix()} and push, so the next deploy and the next "
+          "teammate's export keep these scores.")
 
 
 def uat(c: Ctx) -> None:
@@ -670,9 +681,17 @@ def live(c: Ctx) -> None:
     except ValueError:
         live_at = None
     repo_at = json.loads(TELEMETRY_SNAPSHOT.read_text(encoding="utf-8")).get("exported") if TELEMETRY_SNAPSHOT.is_file() else None
+    # The app serves whichever copy was exported later: the bucket's, or the one bundled in its image (the repository's
+    # at the deployed commit). So a newer committed snapshot is live once the app is, with no upload.
     if repo_at and (not live_at or live_at < repo_at):
-        print(f"  scores    NOT LIVE: the Evaluation page reads the export of {live_at or 'none'}; the repository's is {repo_at}")
-        todo.append(f"Scores (from the checkout whose eval/mlflow store has the runs): uv run python deploy/gcp.py telemetry {p}")
+        if missing:
+            print(f"  scores    go live with the app deploy (repository export {repo_at}; bucket {live_at or 'none'})")
+        else:
+            print(f"  scores    up to date: served from the app image (export of {repo_at}; bucket {live_at or 'none'})")
+    elif live_at and repo_at and live_at > repo_at:
+        print(f"  scores    up to date, but the bucket's export ({live_at}) is not committed (repository {repo_at})")
+        todo.append(f"Scores: keep the uploaded scores in the repository: uv run python deploy/gcp.py telemetry {p}, then "
+                    "commit src/pharmagentics/api/telemetry.json")
     else:
         print(f"  scores    up to date (export of {live_at})")
 

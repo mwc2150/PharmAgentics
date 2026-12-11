@@ -26,6 +26,8 @@ JUDGE_HINTS = ("judge", "ragas", "faithfulness", "relevan")  # LLM judges are re
 CONTROLS = {"reference", "naive_llm"}
 AGENT_SUFFIXES = ("_agent", "_lowcode")  # systems whose rows carry numbers_lost (insights.numbers_lost)
 MAX_RUNS = 60
+# Comparison arms run for an experiment, never shipped: kept off the hosted page (their runs stay in MLflow).
+EXPERIMENTS = {"forecast_investigator", "forecast_advised_all", "forecast_advised_model"}
 # Run-level scores logged without "/mean" (core-011 FR-019 to FR-021): the pooled recalls the targets are set on.
 # The three key-fact levels (core-011 FR-022) are logged pooled too: C is `key_fact_recall_pooled`, the headline.
 RUN_LEVEL = ("key_fact_recall_pooled", "key_fact_recall_visible_pooled", "key_fact_recall_anywhere_pooled",
@@ -69,6 +71,7 @@ def _run(r) -> dict:
         **({"rescored_from": source[:8], "baseline": True} if source else {}),
         **({"split": split} if split else {}),
         **({"scoring_version": v} if (v := scoring_version(metrics)) else {}),
+        **({"partial": True} if p.get("stories") else {}),  # run on a few stories (--stories): never a system's latest
     }
 
 
@@ -152,15 +155,60 @@ def _finished_runs(uri: str) -> list:
         order_by=["attributes.start_time DESC"], max_results=500)
 
 
+def _size(e: dict) -> int:
+    """How many cases an entry covers: a run's case count, or the rows of a per-case table."""
+    return len(e["rows"]) if isinstance(e.get("rows"), list) else int(e.get("cases") or 0)
+
+
+def _merged(old: list[dict] | None, new: list[dict] | None, key, since: str | None) -> list[dict]:
+    """Old entries, updated by new ones: an entry already there is replaced by a newer one that covers at least as many
+    cases (a run on a few stories never replaces a full run); an entry not there is added only if it ran after the old
+    snapshot was exported (`since`), so stale runs in one laptop's store never come back. Newest first."""
+    best = {key(e): e for e in old or []}
+    for e in new or []:
+        k, started = key(e), e.get("started") or ""
+        have = best.get(k)
+        if have is None:
+            if since is None or started > since:
+                best[k] = e
+        elif started > (have.get("started") or "") and _size(e) >= _size(have):
+            best[k] = e
+    return sorted(best.values(), key=lambda e: e.get("started") or "", reverse=True)
+
+
+def merge(old: dict, new: dict) -> dict:
+    """The snapshot after a fresh export, keeping what the export could not see.
+
+    Each laptop's MLflow store holds only the runs made there, so an export from one store would drop every other
+    system's scores (another lane's runs, the held-out rows). Instead the old snapshot is updated (see `_merged`): per
+    (system, lane) a newer, at least as complete run replaces the old one; runs made since the last export are added;
+    the held-out and planted blocks are kept unless the export wrote newer ones. To drop a system from the page, delete
+    it from the file, or export with replace=True."""
+    lane_key = lambda e: (e.get("system"), e.get("lane"))
+    since = old.get("exported")
+    out = {**old, **new}
+    out["latest"] = _merged(old.get("latest"), new.get("latest"), lane_key, since)
+    out["runs"] = _merged(old.get("runs"), new.get("runs"), lambda e: e.get("run_id"), since)[:MAX_RUNS]
+    if "holdout" in old or "holdout" in new:
+        out["holdout"] = _merged(old.get("holdout"), new.get("holdout"), lane_key, since)
+    if "cases" in old or "cases" in new:
+        oc, nc = old.get("cases") or {}, new.get("cases") or {}
+        out["cases"] = {**oc, **nc, "systems": _merged(oc.get("systems"), nc.get("systems"), lane_key, since)}
+    if "planted" in old and "planted" not in new:
+        out["planted"] = old["planted"]
+    return out
+
+
 def export(out: Path = OUT, uri: str | None = None, insights: dict | None = None, stores: list[Path] | None = None,
-           include_heldout: bool = False) -> dict:
+           include_heldout: bool = False, replace: bool = False) -> dict:
     """Write the snapshot. `insights` is the dict `insights.build` returns; without it the per-case block is built from
     the SQLite store(s) behind `uri` and `stores` (the default local store when both are absent), and left out for any
     other kind of store. `stores` adds more SQLite stores; a run found in several is counted once. A held-out run (tag
     `split=holdout`) is left out unless `include_heldout`: the hosted app shows dev scores only (core-006 FR-008). With
     it, a held-out run is written with its run-level scores, `split` and case count, in `runs` and as the newest per
     system in `holdout`; it never gets a per-case row (insights skips it) and is never a "latest". A re-scored run carries
-    `rescored_from` and `baseline`; it is in `runs` but never in `latest` or the per-case block."""
+    `rescored_from` and `baseline`; it is in `runs` but never in `latest` or the per-case block. The result is merged
+    with the snapshot already at `out` (see `merge`), unless `replace`."""
     missing = [str(s) for s in stores or [] if not Path(s).is_file()]
     if missing:  # MLflow would create an empty store at a mistyped path and the export would quietly lose its runs
         raise FileNotFoundError(f"No MLflow store at: {', '.join(missing)}")
@@ -177,13 +225,15 @@ def export(out: Path = OUT, uri: str | None = None, insights: dict | None = None
                     continue
                 if r.data.tags.get("split") == "planted":  # a planted-events run is never a golden-set score (core-012 FR-009)
                     continue
+                if r.data.tags.get("system", r.data.params.get("system", "")).partition(":")[0] in EXPERIMENTS:
+                    continue
                 runs.append(r)
     runs.sort(key=lambda r: r.info.start_time, reverse=True)
     parents = [_run(r) for r in runs if "mlflow.parentRunId" not in r.data.tags][:MAX_RUNS]
     latest: dict[str, dict] = {}
     held: dict[str, dict] = {}
     for r in parents:  # newest first, so the first per (system, lane) that ran the system is the latest
-        if is_baseline(r):
+        if is_baseline(r) or r.get("partial"):
             continue
         (held if is_heldout(r) else latest).setdefault(f"{r['system']}|{r['lane']}", r)
     snap = {"exported": datetime.now(timezone.utc).isoformat(timespec="minutes"), "source": "golden set (MLflow)",
@@ -200,11 +250,15 @@ def export(out: Path = OUT, uri: str | None = None, insights: dict | None = None
                          exclude_rescored=True)
     if insights is not None:
         snap["cases"] = cases_block(insights, _labels())
-    try:  # the planted block is added by `add_planted` from its own experiment; a fresh export of the scores keeps it
-        if "planted" in (old := json.loads(out.read_text(encoding="utf-8"))):
-            snap["planted"] = old["planted"]
+        snap["cases"]["systems"] = [e for e in snap["cases"]["systems"] if e["system"].partition(":")[0] not in EXPERIMENTS]
+    try:  # merge with the snapshot already there, so runs this store does not hold are kept (see merge)
+        old = json.loads(out.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        pass
+        old = None
+    if old and not replace:
+        snap = merge(old, snap)
+    elif old and "planted" in old:  # the planted block is added by `add_planted`; a full rebuild of the scores keeps it
+        snap["planted"] = old["planted"]
     out.write_text(json.dumps(snap, indent=1) + "\n", encoding="utf-8")
     return snap
 

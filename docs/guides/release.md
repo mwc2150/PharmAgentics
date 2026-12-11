@@ -11,7 +11,7 @@ Live app: https://pharmagentics-app-18389319270.us-central1.run.app (project `ph
 | App code: `src/`, `agents/`, `frontend/`, `data/`, `Dockerfile`, `pyproject.toml`, `uv.lock` | Merge to `main`. CI runs the full suite (about 7 minutes), then **Deploy UAT app** (about 2 minutes) | Automatic |
 | Sign-in and sign-out pages, the realm, the UAT logins: `deploy/keycloak/`, `deploy/demo-credentials.env` | `deploy/gcp.py keycloak` | By hand, after the merge, from `main` |
 | A new or changed UAT password or login | `deploy/make_env.py`, then `gcp.py env-push`, then `gcp.py keycloak` | By hand |
-| Evaluation page scores (after `eval run`) | `gcp.py telemetry`, from the checkout whose `eval/mlflow/mlflow.db` holds the runs; live within 5 minutes, no redeploy | By hand |
+| Evaluation page scores (after `eval run`) | `uv run python -m eval export-telemetry` (merges this checkout's new runs into `src/pharmagentics/api/telemetry.json`, keeping everyone else's), then commit that file and merge to `main`: the app serves whichever copy was exported later, its own or the bucket's, so the deploy makes it live. `gcp.py telemetry` does the same merge and also uploads, for scores live within 5 minutes before a merge | Merge to `main` (automatic) |
 | The Anthropic key | `gcp.py anthropic-key`, then `gcp.py app` | By hand |
 | The cloud CPU agent host: `agents/brand-briefing/`, `src/`, `sql/`, `data/agent_visible/` | `gcp.py agent` (a 3 GB image). Only used when the app has no Anthropic key and no teammate hosts; optional | By hand |
 

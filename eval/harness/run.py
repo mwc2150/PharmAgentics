@@ -129,6 +129,7 @@ def run_suite(system: str, lane: str = "all", reruns: int = 1, judge: str | None
         **({"brand": "+".join(brands)} if brands != ["BXA"] else {}),  # a BXA-only run logs what it always logged
         **({"skipped_cases": ",".join(c.id for c in skipped)} if skipped else {}),
         **({"split": ho.SPLIT} if heldout else {}),
+        **({"stories": ",".join(stories)[:500]} if stories else {}),  # a partial run: never a system's latest on the page
     }
     per_rerun: list[dict] = []
     with mlflow.start_run(run_name=f"{label} · {lane}") as parent:

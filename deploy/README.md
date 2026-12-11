@@ -118,11 +118,11 @@ The app's **Evaluation** page (every login except the Brand Director and the Mar
 - **Golden-set scores:** the latest run of each system and control, from the local MLflow store. The image never holds `eval/`, so the scores travel as a snapshot.
 
 ```powershell
-uv run python deploy/gcp.py telemetry --project pharmagentics --account <you>   # local MLflow -> bucket; live within 5 minutes
+uv run python deploy/gcp.py telemetry --project pharmagentics --account <you>   # merge local runs into the committed snapshot, upload; live within 5 minutes
 uv run python deploy/gcp.py uat       --project pharmagentics --account <you>   # bucket -> local MLflow (experiment pharmagentics-uat)
 ```
 
-`gcp.py app` runs `telemetry` after every deploy. CI deploys from `main` have no MLflow store, so they keep the bucket copy (or the copy committed in `src/pharmagentics/api/telemetry.json`); push a fresh one with `gcp.py telemetry` after an eval run.
+The app serves whichever snapshot was exported later: the bucket's or the one committed in `src/pharmagentics/api/telemetry.json` (bundled in the image). So the usual path needs no upload: `uv run python -m eval export-telemetry` after an eval run, commit the file, merge to `main`. Both that command and `gcp.py telemetry` merge rather than rebuild: each checkout's MLflow store holds only its own runs, so per system and lane the newer, at least as complete run wins, runs made since the last export are added, partial runs (`--stories`) and the experiment arms never become a system's latest, and the held-out and planted rows are kept. `gcp.py app` runs `telemetry` after every deploy; commit the snapshot it updates.
 
 ## UAT feedback (core-008)
 

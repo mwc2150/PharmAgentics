@@ -89,6 +89,9 @@ def main(argv=None) -> int:
     exp.add_argument("--store", action="append", type=Path, help="MLflow sqlite store to read (repeatable; default eval/mlflow/mlflow.db)")
     exp.add_argument("--include-heldout", action="store_true",
                      help="also export held-out runs (run-level scores only). By default a held-out run is left out of the hosted app")
+    exp.add_argument("--replace", action="store_true",
+                     help="rebuild the snapshot from these stores alone. By default the export is merged with the snapshot "
+                          "already there, so systems these stores never ran keep their scores")
     exp.add_argument("--add-planted", action="store_true",
                      help="only set the planted-events block (counts by kind, core-012) of the existing snapshot, from the given stores; every other score is left as it is")
     uat = sub.add_parser("import-uat", help="log the hosted app's live use to MLflow (experiment pharmagentics-uat)")
@@ -221,7 +224,7 @@ def main(argv=None) -> int:
             runs = telemetry_export.add_planted(stores=args.store)
             print(f"wrote the planted block of {telemetry_export.OUT} ({len(runs)} run(s): {', '.join(r['system'] for r in runs) or 'none'})")
             return 0
-        snap = telemetry_export.export(stores=args.store, include_heldout=args.include_heldout)
+        snap = telemetry_export.export(stores=args.store, include_heldout=args.include_heldout, replace=args.replace)
         print(f"wrote {telemetry_export.OUT} ({len(snap['runs'])} runs, {len(snap['latest'])} system/lane pairs"
               + ("" if args.include_heldout else "; held-out runs left out") + ")")
         return 0
