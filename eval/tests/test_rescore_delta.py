@@ -168,3 +168,49 @@ def test_the_two_code_only_paths_are_read_from_the_trajectory():
     assert code_only_reason({"trajectory": {"scope": "out"}}) == "out of scope"
     assert code_only_reason({"trajectory": {"scope": "promotion_review"}}) == "Promotion review"
     assert code_only_reason({"trajectory": {"tools": [], "capped": None}}) is None and code_only_reason(None) is None
+
+
+def _full(value: float = 1.0) -> dict:
+    """Every gated metric, at one value, as a run logs them."""
+    from eval.harness.scorers import GATED, GATED_NO_REGRESSION
+
+    return {**{f"{n}/mean": value for n in GATED}, **{n: value for n in GATED_NO_REGRESSION}, "run_errors/mean": 0}
+
+
+def test_a_gated_check_lost_on_the_candidate_fails_the_gate():
+    from eval.harness.run import gate_verdict
+
+    base, cand = _full(), _full()
+    del cand["claims_reconcile/mean"]  # e.g. the scorer crashed and logged nothing
+    failed, lines = gate_verdict(cand, base)
+    assert failed
+    assert any("claims_reconcile/mean" in l and "REGRESSION" in l for l in lines)
+
+
+def test_a_pooled_check_lost_on_the_candidate_fails_the_gate():
+    from eval.harness.run import gate_verdict
+
+    base, cand = _full(), _full()
+    del cand["finding_recall_pooled"]
+    assert gate_verdict(cand, base)[0]
+
+
+def test_a_check_newer_than_the_baseline_passes_and_one_on_neither_is_skipped():
+    from eval.harness.run import gate_verdict
+
+    base, cand = _full(), _full()
+    del base["finding_recall_pooled"]  # the baseline predates the check
+    del base["links_resolve/mean"], cand["links_resolve/mean"]  # neither run scored it
+    failed, lines = gate_verdict(cand, base)
+    assert not failed
+    assert any("finding_recall_pooled" in l and "new on the candidate" in l for l in lines)
+    assert any("links_resolve/mean" in l and "not scored on either run" in l for l in lines)
+
+
+def test_equal_runs_pass_and_a_drop_fails():
+    from eval.harness.run import gate_verdict
+
+    assert not gate_verdict(_full(), _full())[0]
+    lower = _full()
+    lower["must_not_say/mean"] = 0.9
+    assert gate_verdict(lower, _full())[0]

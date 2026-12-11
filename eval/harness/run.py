@@ -362,8 +362,6 @@ def _gate_pairs(cand: dict, base: dict) -> list[tuple[str, str, float | None, fl
 def gate(candidate: str, baseline: str, uri: str | None = None) -> int:
     """Exit 1 when any gated check scores lower than on the baseline run (Briefing B-VII): the code and safety checks by
     their mean, and key-fact and finding recall by their pooled run value (no regression against the baseline)."""
-    from .scorers import GATED
-
     configure(uri)
     client = mlflow.MlflowClient()
     from . import heldout as ho
@@ -375,22 +373,37 @@ def gate(candidate: str, baseline: str, uri: str | None = None) -> int:
         print(f"  {why}")
         return 2
     cand, base = client.get_run(candidate).data.metrics, client.get_run(baseline).data.metrics
+    failed, lines = gate_verdict(cand, base)
+    for line in lines:
+        print(line)
+    return 1 if failed else 0
+
+
+def gate_verdict(cand: dict, base: dict) -> tuple[bool, list[str]]:
+    """Whether the candidate run regresses on any gated check against the baseline, and one line per check.
+
+    A check the baseline scored and the candidate did not (a scorer that crashed or never ran) fails: a lost
+    measurement is not a pass. A check only the candidate has (newer than the baseline) passes with a note; one neither
+    run has is skipped."""
+    from .scorers import GATED
+
+    lines: list[str] = []
     failed = cand.get("run_errors/mean", 0) > base.get("run_errors/mean", 0)
     if failed:
-        print(f"  run_errors/mean                  baseline {base.get('run_errors/mean', 0):.0f}  candidate {cand['run_errors/mean']:.0f}  REGRESSION")
-    for name in GATED:
-        key = f"{name}/mean"
-        if key not in base or key not in cand:
-            print(f"  {key:<32} missing on one run")
-            continue
-        drop = cand[key] < base[key] - 1e-9
-        failed |= drop
-        print(f"  {key:<32} baseline {base[key]:.3f}  candidate {cand[key]:.3f}  {'REGRESSION' if drop else 'ok'}")
-    for name, note, was, now in _gate_pairs(cand, base):
-        if was is None or now is None:
-            print(f"  {name:<32} missing on one run")
-            continue
-        drop = now < was - 1e-9
-        failed |= drop
-        print(f"  {name:<32} baseline {was:.3f}  candidate {now:.3f}  {'REGRESSION' if drop else 'ok'}{note}")
-    return 1 if failed else 0
+        lines.append(f"  run_errors/mean                  baseline {base.get('run_errors/mean', 0):.0f}  "
+                     f"candidate {cand['run_errors/mean']:.0f}  REGRESSION")
+    checks = [(f"{name}/mean", "", base.get(f"{name}/mean"), cand.get(f"{name}/mean")) for name in GATED]
+    checks += [(name, note, was, now) for name, note, was, now in _gate_pairs(cand, base)]
+    for name, note, was, now in checks:
+        if was is None and now is None:
+            lines.append(f"  {name:<32} not scored on either run")
+        elif now is None:
+            failed = True
+            lines.append(f"  {name:<32} baseline {was:.3f}  candidate missing  REGRESSION (scored on the baseline only)")
+        elif was is None:
+            lines.append(f"  {name:<32} baseline missing  candidate {now:.3f}  ok (new on the candidate){note}")
+        else:
+            drop = now < was - 1e-9
+            failed |= drop
+            lines.append(f"  {name:<32} baseline {was:.3f}  candidate {now:.3f}  {'REGRESSION' if drop else 'ok'}{note}")
+    return failed, lines
