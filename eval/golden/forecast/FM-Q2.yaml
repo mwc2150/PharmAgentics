@@ -37,30 +37,30 @@ findings:
   direction: down
   drivers_supported:
   - competitor
-  reviewed: false
+  reviewed: true
 - id: great_lakes_coverage_gap
   territory: GREAT_LAKES
   direction: down
   drivers_supported:
   - promotion
-  reviewed: false
+  reviewed: true
 - id: pacific_supply
   territory: PACIFIC
   direction: down
   drivers_supported:
   - supply
-  reviewed: false
+  reviewed: true
 - id: southeast_coverage_gap
   territory: SOUTHEAST
   direction: down
   drivers_supported:
   - promotion
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - Metacora|Metacora's
   - Great Lakes
   - Pacific
   - Southeast
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q2

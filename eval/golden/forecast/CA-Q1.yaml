@@ -79,11 +79,11 @@ findings:
 - id: new_england_withheld
   territory: NEW_ENGLAND
   withheld: true
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - provisional
   - missing
   - duplicate|duplicated
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#CA-Q1

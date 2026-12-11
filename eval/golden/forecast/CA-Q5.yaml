@@ -61,9 +61,9 @@ findings:
   direction: down
   drivers_supported:
   - access
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - Medicare Part D
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#CA-Q5

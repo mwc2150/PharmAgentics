@@ -52,7 +52,7 @@ findings:
   drivers_ruled_out:
   - access
   - supply
-  reviewed: false
+  reviewed: true
 - id: national_competitor
   territory: NATIONAL
   direction: down
@@ -62,11 +62,11 @@ findings:
   - access
   - supply
   - holiday
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - Southeast
   - Metacora
   - Labor Day|holiday
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#CA-Q3

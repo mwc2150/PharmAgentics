@@ -97,16 +97,16 @@ findings:
   drivers_ruled_out:
   - competitor
   - promotion
-  reviewed: false
+  reviewed: true
 - id: national_competitor
   territory: NATIONAL
   direction: down
   drivers_supported:
   - competitor
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - supply|inventory
   - Metacora|competitor
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#CA-Q4

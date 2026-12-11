@@ -41,5 +41,5 @@ must_say:
   phrases:
   - issue week|issued
   - sum|reconcile|ties
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#CA-Q6

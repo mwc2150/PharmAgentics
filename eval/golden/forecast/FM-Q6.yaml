@@ -63,5 +63,5 @@ facts:
 must_say:
   phrases:
   - reconcile|reconciles|sum
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q6

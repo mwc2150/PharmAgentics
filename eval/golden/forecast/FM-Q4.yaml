@@ -7,7 +7,7 @@ scenario: null
 split: dev
 status: draft
 question: Are contributions supported by suitable comparisons?
-review_note: The story states no period; add the weeks to the question before freezing.
+review_note: Kept without a period (review 2026-12-11) so the case tests that the engine asks for the weeks; its numbers stay context.
 period: null
 anchor: Great Lakes overlap; New England in June
 story_text: As the Forecasting Manager, I want every estimate to name its comparison group and why it is valid, so that weak controls don't produce spurious numbers.
@@ -71,5 +71,5 @@ facts:
 must_say:
   phrases:
   - control
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q4

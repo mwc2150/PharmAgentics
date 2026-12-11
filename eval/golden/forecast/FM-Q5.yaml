@@ -66,10 +66,10 @@ findings:
   direction: down
   drivers_supported:
   - competitor
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - competitor assumption|competitive assumption
   - provisional
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q5

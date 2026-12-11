@@ -38,5 +38,5 @@ must_say:
   - Forecasting
   - Sales|sales leadership
   - access
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#BM-Q5

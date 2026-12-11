@@ -57,15 +57,15 @@ findings:
   - supply
   - access
   - data
-  reviewed: false
+  reviewed: true
 - id: national_competitor
   territory: NATIONAL
   direction: down
   drivers_supported:
   - competitor
-  reviewed: false
+  reviewed: true
 must_say:
   phrases:
   - no visible driver|no driver|unexplained|not explained|no context table offers a driver
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q3

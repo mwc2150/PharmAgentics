@@ -55,5 +55,5 @@ facts:
 must_say:
   phrases:
   - 4 weeks|four weeks|4-week|issued
-  reviewed: false
+  reviewed: true
 source: docs/planning/user-stories.md#FM-Q1
