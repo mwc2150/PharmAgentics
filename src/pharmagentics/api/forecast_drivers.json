@@ -2,9 +2,9 @@
  "labels": "draft",
  "systems": {
   "forecast_rules": {
-   "run_id": "7236437b",
+   "run_id": "3c29133f",
    "model": null,
-   "exported": "2026-12-11T07:55+00:00",
+   "exported": "2026-12-11T21:14+00:00",
    "metrics": {
     "driver_recall": 1.0,
     "false_drivers": 0,
@@ -58,7 +58,7 @@
       "competitor",
       "promotion"
      ],
-     "seconds": 0.5
+     "seconds": 0.6
     },
     {
      "id": "pacific-supply-2026",
@@ -95,7 +95,7 @@
      "got": [
       "competitor"
      ],
-     "seconds": 0.5
+     "seconds": 0.6
     },
     {
      "id": "sc-gap-2026",
@@ -113,21 +113,21 @@
      "question": "Weeks of 2025-01-06 to 2025-03-31, Mountain: What explains the miss?",
      "expect": [],
      "got": [],
-     "seconds": 0.3
+     "seconds": 0.4
     },
     {
      "id": "quiet-northwest-2025",
      "question": "Weeks of 2025-04-07 to 2025-06-30, Northwest: What explains the miss?",
      "expect": [],
      "got": [],
-     "seconds": 0.3
+     "seconds": 0.4
     },
     {
      "id": "quiet-national-2024",
      "question": "Weeks of 2024-11-04 to 2025-01-27: What explains the miss?",
      "expect": [],
      "got": [],
-     "seconds": 0.4
+     "seconds": 0.5
     },
     {
      "id": "quiet-southeast-2025",
@@ -147,7 +147,7 @@
       "competitor",
       "promotion"
      ],
-     "seconds": 0.5
+     "seconds": 0.7
     },
     {
      "id": "pacific-straddle-2026",
@@ -160,7 +160,7 @@
       "competitor",
       "supply"
      ],
-     "seconds": 0.5
+     "seconds": 0.7
     },
     {
      "id": "ne-contaminated-2026",
@@ -171,7 +171,7 @@
      "got": [
       "competitor"
      ],
-     "seconds": 0.4
+     "seconds": 0.5
     },
     {
      "id": "national-summer-2026",
@@ -182,14 +182,14 @@
      "got": [
       "competitor"
      ],
-     "seconds": 0.7
+     "seconds": 0.8
     },
     {
      "id": "ma-after-easing-2025",
      "question": "Weeks of 2025-11-03 to 2026-01-26, Mid-Atlantic: What explains the miss?",
      "expect": [],
      "got": [],
-     "seconds": 0.4
+     "seconds": 0.5
     }
    ]
   },
