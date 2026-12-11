@@ -41,7 +41,7 @@ Routes: `POST /api/forecast/scope` (read a question, run nothing; says who read 
 
 Verdict cards (2026-12-11): every answer's trajectory carries `cards`, one per territory with its direction and the drivers accepted and ruled out (an episode rejected, or a detector that found none), so `finding_recall` and `false_drivers` score the investigation. An abstained case has none.
 
-Extra checks (2026-12-11, an experiment, off by default): `answer(..., advisor="all")` runs a fixed menu of checks after the rules (`advisor.py`: a territory's competitor share before the weeks against its peers, a holiday just outside the weeks, nearby feed flags, an owner for each driver ruled out) and adds an "Extra checks" section; `advisor="model"` lets the model pick from the menu. A check can rule a driver out on a card, never accept one. Eval arms: `forecast_rules` (A), `forecast_advised_all` (B), `forecast_advised_model` (C, `--model`). Results: `docs/handoffs/2026-12-11-forecast-advisor-experiment.md`.
+Extra checks (2026-12-11, on by default): `answer()` runs the checks from a fixed menu that fit the question's intent (`advisor.BY_INTENT`; `advisor=None` turns them off, `advisor="all"` runs every one) after the rules (`advisor.py`: a territory's competitor share before the weeks against its peers, a holiday just outside the weeks, nearby feed flags, an owner for each driver ruled out) and adds an "Extra checks" section; `advisor="model"` lets the model pick from the menu. A check can rule a driver out on a card, never accept one. Eval arms: `forecast_rules` (A), `forecast_advised_all` (B), `forecast_advised_model` (C, `--model`). Results: `docs/handoffs/2026-12-11-forecast-advisor-experiment.md`.
 
 ### Reports and charts
 

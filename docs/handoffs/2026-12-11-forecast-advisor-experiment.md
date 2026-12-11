@@ -1,7 +1,7 @@
 ---
 branch: main
 lane: forecast
-next: Sienna and Alvin decide whether extra checks ship, and as rules or model-chosen; a held-out or planted Forecast set before any of these results is trusted
+next: the checks ship by intent (default since 2026-12-11); a held-out or planted Forecast set before any of these results is trusted
 ---
 
 # Forecast: the advisor experiment, extra checks after the rules (2026-12-11)
@@ -33,6 +33,10 @@ Every gated check stays at 1.000 in all three; B and C pass `eval gate` against 
 
 C ties B on every score. It adds about 30% fewer words, at one model call (about seven seconds) per question; it ran two to four of the four checks on most questions, so it was not very selective. By the rule set before the run (the model earns a role only if C beats B), it does not.
 
+## Decision: checks by intent, the default (2026-12-11)
+
+`answer()` now runs `advisor="rules"` by default: each question intent gets the checks whose output answers it (`advisor.BY_INTENT`; e.g. nearby feed flags only for reliability and audit questions, none for assumptions or leadership summaries). Run `071f8670` (`forecast_rules`): findings 1.000, must-say 1.000, every gated check 1.000, gate passes against A; 663 extra words over the 18 cases (B 1,786, C 1,244), no model. `advisor=None` turns the checks off.
+
 ## Limits
 
 - The checks were designed knowing the four gaps, on the same 18 cases they are scored on. The result says the checks can close those gaps, not that they generalise. A held-out or planted Forecast set is needed first.
@@ -40,5 +44,6 @@ C ties B on every score. It adds about 30% fewer words, at one model call (about
 
 ## Next
 
-- Lane owners: ship B's checks as code (perhaps with a rule that trims them by intent, e.g. nearby feed flags only for reliability and data questions), keep C as the comparison arm, or neither.
+- A held-out or planted Forecast set, so the checks are measured on questions they were not designed on.
+- Keep `forecast_advised_model` (C) as the comparison arm for any later model role.
 - Commit and push only when asked.

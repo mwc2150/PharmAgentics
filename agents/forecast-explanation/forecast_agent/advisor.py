@@ -2,6 +2,7 @@
 each adds a sentence to "Extra checks" or rules a driver out on a territory's card. No check can accept a driver or
 overturn a verdict the rules reached. Who chooses the checks is the experiment:
 
+    run(case, "rules")          the checks that fit the question's intent (the default since 2026-12-11)
     run(case, "all")            every check, every question (arm B)
     run(case, "model", spec)    the model reads the verdict cards and picks checks from the menu (arm C)
 
@@ -35,11 +36,27 @@ CHECKS = {
                         "was missed.",
 }
 
+# The default: each intent gets the checks whose output answers it, so a leadership question stays short and nearby
+# feed problems appear only where the data itself is in question. Chosen by what each question asks, not by scores.
+BY_INTENT = {
+    "drivers": ["competitor_local", "holiday_nearby"],
+    "attribution": ["competitor_local", "holiday_nearby"],
+    "unknowns": ["competitor_local", "holiday_nearby", "owners_ruled_out"],
+    "where": ["competitor_local"],
+    "next_checks": ["owners_ruled_out", "holiday_nearby"],
+    "reliability": ["data_elsewhere"],
+    "audit": ["data_elsewhere"],
+    "assumptions": [],
+    "communicate": [],
+}
+
 
 def run(case: Case, by: str, spec: str | None = None) -> dict:
     """Run the checks `by` chooses; return what was chosen and why, for the trajectory."""
     if by == "model" and spec:
         chosen, why, calls = choose(case, spec)
+    elif by == "rules":
+        chosen, why, calls = list(BY_INTENT.get(case.scope.intent, [])), "the checks that fit this kind of question", 0
     else:
         chosen, why, calls = list(CHECKS), "every check runs", 0
     for c in chosen:

@@ -257,7 +257,7 @@ class ForecastRules:
     uses_llm = False
     returns_evidence = True
     returns_trajectory = True
-    brands = BXA_ONLY  # no BXC forecast-versus-actual series exists
+    brands = BXA_ONLY  # Lipidara has a forecast series since 2026-12-09, but no Forecast golden cases, and predict() passes no brand
 
     def __init__(self, cases: list[Case], model: str | None = None):
         pkg = _lane_package("forecast-explanation", "forecast_agent")
@@ -302,7 +302,8 @@ class ForecastInvestigator(ForecastAgent):
 
 class ForecastAdvisedAll(ForecastRules):
     """Advisor experiment, arm B: the rules investigate, then every extra check runs (forecast_agent/advisor.py).
-    No model anywhere, so it differs from forecast_rules (arm A) only by the checks."""
+    No model anywhere. Arm A was forecast_rules before the checks became its default (run 2ac214ac, advisor=None).
+    Since 2026-12-11 forecast_rules runs the checks that fit each question's intent (advisor.BY_INTENT)."""
 
     name = "forecast_advised_all"
 

@@ -10,6 +10,5 @@ Carried over from the entries of 2026-11-22 and 2026-11-23. Read the handoff nam
 - Golden set: the P4-Q3 and WIN-2 findings omit promotion for the Southeast gap (Michael). `docs/handoffs/2026-11-23-brief-010-integration.md`
 - Golden set: Michael reviews the golden edits before `key_fact_recall` and `finding_recall` join the gated checks (core-011 FR-006). `docs/handoffs/2026-11-22-core-011-integration.md`
 - Forecast: Alvin to agree whether Haiku replaces Qwen once the designs are set; the hosted app would bill the team key. `docs/handoffs/2026-11-22-fcst-haiku-option.md`
-- From the whole-repo review: `claims_reconcile` runs evidence SQL unguarded (the gate's missing-metric pass was fixed 2026-12-11). `docs/handoffs/2026-11-22-forecast-review-fixes.md`
 - UI: no Spec Kit spec covers the theme (DESIGN.md does); drop the token aliases once the other UI branches merge. `docs/handoffs/2026-11-22-ui-refresh.md`
 - Repo layout (ADR 0004): a later pass over the `frontend/` docs once the UI branches settle. `docs/handoffs/2026-11-23-repo-layout.md`

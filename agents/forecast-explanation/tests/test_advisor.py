@@ -23,10 +23,21 @@ def card(out: dict, territory: str) -> dict:
     return next(c for c in out["trajectory"]["cards"] if c["territory"] == territory)
 
 
-def test_no_extra_checks_by_default():
-    out = answer(PACIFIC_Q)
+def test_no_extra_checks_when_turned_off():
+    out = answer(PACIFIC_Q, advisor=None)
     assert advice(out) == "" and "advisor" not in out["trajectory"]
     assert "competitor" not in card(out, "PACIFIC")["drivers_ruled_out"]
+
+
+def test_by_default_the_checks_follow_the_question():
+    drivers = answer(PACIFIC_Q)  # a drivers question: competitor locally and holidays nearby
+    assert drivers["trajectory"]["advisor"]["chosen"] == ["competitor_local", "holiday_nearby"]
+    assert "competitor" in card(drivers, "PACIFIC")["drivers_ruled_out"]
+    reliability = answer(NEW_ENGLAND_Q)  # a data question: nearby feed flags only
+    assert reliability["trajectory"]["advisor"]["chosen"] == ["data_elsewhere"]
+    assert "duplicate keys" in advice(reliability)
+    leaders = answer("Week of 2026-08-24: Can the explanation be communicated defensibly?")
+    assert leaders["trajectory"]["advisor"]["chosen"] == [] and advice(leaders) == ""
 
 
 def test_a_competitor_in_line_before_the_weeks_is_ruled_out_locally_but_stays_national():

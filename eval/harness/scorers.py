@@ -9,6 +9,8 @@ import duckdb
 from mlflow.entities import Feedback
 from mlflow.genai.scorers import scorer
 
+from pharmagentics.tools.registry import Refused, check_sql
+
 from .numbers import Number, as_numbers, contains_phrase, extract, matches, parse_token, same, states, unique
 from .paths import DATABASE
 from .versions import data_fingerprint
@@ -571,7 +573,15 @@ def claims_reconcile(outputs) -> Feedback:
             if not e or not e.get("query") or want is None:
                 bad.append(f"{c['value']}: no usable evidence")
                 continue
-            row = con.execute(e["query"]).fetchone()
+            try:  # the stored query is the answer's, so it gets the tools' guard and cannot crash the check
+                check_sql(e["query"])
+                row = con.execute(e["query"]).fetchone()
+            except Refused as why:
+                bad.append(f"{c['value']}: evidence query refused ({why})")
+                continue
+            except duckdb.Error as why:
+                bad.append(f"{c['value']}: evidence query failed ({str(why).splitlines()[0][:120]})")
+                continue
             got = row[0] if row else None
             if got is None or not same(want, Number(float(got), 12, False, str(got))):
                 bad.append(f"{c['value']} but the data gives {got}")

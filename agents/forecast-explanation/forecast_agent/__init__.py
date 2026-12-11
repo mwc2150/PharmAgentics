@@ -55,7 +55,7 @@ class _Steps:
 def answer(question: str, model: str | None = None, db=DEFAULT_DB, territory: str | None = None,
            weeks: list[str] | None = None, on_step=None, drop_controls: list[str] | None = None,
            intent: str | None = None, investigator: str = "rules", writer: bool = True, drill: str | None = "rules",
-           brand: str | None = None, advisor: str | None = None, advisor_model: str | None = None) -> dict:
+           brand: str | None = None, advisor: str | None = "rules", advisor_model: str | None = None) -> dict:
     """One question, end to end.
 
     model         the language model for reading the question (step 1) and writing the summary (step 8); None
@@ -66,8 +66,9 @@ def answer(question: str, model: str | None = None, db=DEFAULT_DB, territory: st
     writer        False keeps the code summary even with a model (used when only the investigation is compared)
     drill         where an unexplained gap sits: "rules" (the default), "model" (the model picks the splits), or None
     brand         the brand whose forecast miss this is (a brand with a forecast series); None is Cardiovela
-    advisor       extra checks after the investigation (advisor.py): None (the default), "all", or "model" (the
-                  model picks them from the menu, with advisor_model, else `model`)
+    advisor       extra checks after the investigation (advisor.py): "rules" (the default: the checks that fit the
+                  question's intent), "all", "model" (the model picks them from the menu, with advisor_model, else
+                  `model`), or None for none
     """
     with S.use_brand(brand):
         return _answer(question, model, db, territory, weeks, on_step, drop_controls, intent, investigator, writer, drill,

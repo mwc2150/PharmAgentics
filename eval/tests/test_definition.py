@@ -258,3 +258,23 @@ def test_an_answer_that_asks_back_with_no_numbers_is_left_out_of_the_claim_check
     assert claims_reconcile(outputs=empty).value == 0.0  # an answer with nothing behind it still fails
     stray = {**asks, "answer": "Down 12% but nothing was investigated."}
     assert claims_reconcile(outputs=stray).value == 0.0  # asking back does not excuse an untraced number
+
+
+def _one_claim(query: str) -> dict:
+    return {"answer": "x", "claims": [{"value": "5", "evidence_id": "e1"}],
+            "evidence": [{"id": "e1", "query": query}]}
+
+
+def test_claims_reconcile_refuses_a_query_that_is_not_a_governed_select():
+    from eval.harness.scorers import claims_reconcile
+
+    for query in ("copy (select 1) to 'out.csv'", "select * from read_csv('anything.csv')", "select 1; select 2"):
+        fb = claims_reconcile(outputs=_one_claim(query))
+        assert fb.value == 0.0 and "refused" in fb.rationale
+
+
+def test_claims_reconcile_counts_a_failing_query_as_a_failed_claim_not_a_crash():
+    from eval.harness.scorers import claims_reconcile
+
+    fb = claims_reconcile(outputs=_one_claim("select no_such_column from reporting.v_feed_health"))
+    assert fb.value == 0.0 and ("failed" in fb.rationale or "refused" in fb.rationale)

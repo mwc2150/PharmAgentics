@@ -159,7 +159,8 @@ def test_candidates_a_model_leaves_open_are_decided_by_the_rules_and_labelled(mo
     out = answer("Week of 2026-08-24: How much of the miss does each driver explain?", model="ollama:none",
                  investigator="model")
     assert out["trajectory"]["left_undecided"] == 2 and not out["trajectory"]["fallback"]
-    assert {d["by"] for d in out["report"]["decisions"]} == {"rules (agent left it undecided)"}
+    investigated = [d for d in out["report"]["decisions"] if d["action"] != "extra_checks"]  # the checks come after
+    assert {d["by"] for d in investigated} == {"rules (agent left it undecided)"}
     assert {d["driver"] for d in out["report"]["drivers"]} == {"competitor", "promotion"}
 
 
