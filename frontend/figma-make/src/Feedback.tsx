@@ -4,7 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
-import { Icon, Notice } from "./agent/primitives"
+import { Icon, Notice, SIDE_DOT, SIDE_ICON, SIDE_IDLE, SIDE_ROW } from "./agent/primitives"
 import {
   getFeedbackStatus, getMyVote, getMySurvey, getQuestionnaire, sendComment, sendPulse, sendSurvey, sendVote,
   type AnswerLane, type AnswerView, type Answers, type FeedbackStatus, type PulseWhere, type QItem, type Questionnaire,
@@ -77,13 +77,14 @@ export function FeedbackProvider({ where, children }: { where: PulseWhere; child
 export function ShareFeedbackLink({ expanded, onOpen }: { expanded: boolean; onOpen?: () => void }) {
   const f = useFeedback()
   const pending = Boolean(f.status && !f.status.survey.submitted_at)
+  // the same row as every other sidebar item (SIDE_ROW): 14px text, the icon seafoam on hover, the shared dot
   return <button type="button" onClick={() => { onOpen?.(); f.openSuggest() }} title="Suggest an improvement or take the questionnaire"
-    className="relative flex w-full items-center gap-3 rounded-xl px-[10px] py-2 text-left text-xs text-muted transition hover:bg-paper/60 hover:text-ink">
+    className={`${SIDE_ROW} ${SIDE_IDLE}`}>
     <span className="relative shrink-0">
-      <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
-      {pending && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-sheet" />}
+      <svg viewBox="0 0 24 24" className={SIDE_ICON} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>
+      {pending && <span aria-hidden="true" className={SIDE_DOT} />}
     </span>
-    <span className={expanded ? "whitespace-nowrap" : "sr-only"}>Share feedback</span>{pending && <span className="sr-only"> (the questionnaire is not answered yet)</span>}
+    <span className={expanded ? "truncate whitespace-nowrap" : "sr-only"}>Share feedback</span>{pending && <span className="sr-only"> (the questionnaire is not answered yet)</span>}
   </button>
 }
 

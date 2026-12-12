@@ -15,6 +15,8 @@ What changed in each version of PharmAgentics. The detail behind every entry is 
 - A second set of planted events (72, including two causes at once) replaces the first on the Evaluation page.
 - The briefing states how it treats holiday weeks and a competitor's formulary move, with the other assumptions.
 - Web app: a grouped sidebar with icons, a low-confidence line on briefings, and a link preview card for the app URL.
+- Web app: the sidebar's foot uses one text size and one row shape for every role; All briefings and All reports
+  show WB and FE as their icons.
 
 ## v2 (2026-11-24 to 2026-11-27)
 

@@ -131,14 +131,26 @@ export function Avatar({name, rank, size = "sm"}: {name: string, rank: number, s
     className={`grid shrink-0 select-none place-items-center rounded-full font-display font-bold leading-none ${size === "md" ? "h-9 w-9 text-base" : "h-7 w-7 text-[13px]"}`}>{initial}</span>
 }
 
-/* A page with a lane's initials on it (WB, FE): the sidebar's All briefings and All reports (Michael, 2026-12-02).
-   Same outline and stroke as Icon; the letters are the heading font, filled with the same colour. */
+/* A lane's initials (WB, FE) as the icon, no page: the sidebar's All briefings and All reports (Michael, 2026-12-11;
+   a page outline with small letters before). Bold Space Grotesk, never squeezed. At one font size FE is two-thirds as
+   wide as WB (ink 1.00 em against 1.51 em) and read as the smaller icon, so FE is set larger: WB fills the 24-unit
+   width, FE is balanced against it. Each is centred on its ink (cap height 0.70 em) in the box. */
+const LANE_LETTERS: Record<string, {size: number, x: number}> = {WB: {size: 13.2, x: 12}, FE: {size: 15, x: 11.73}}
 export function DocIcon({label,className="h-4 w-4"}:{label:string,className?:string}) {
-  return <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M15.5 2H4.5a1 1 0 0 0-1 1v18a1 1 0 0 0 1 1h15a1 1 0 0 0 1-1V7zM15.5 2v5h5"/>
-    <text x="12" y="18.6" textAnchor="middle" fill="currentColor" stroke="none" fontSize="9" fontWeight="700" textLength="10.5" lengthAdjust="spacingAndGlyphs" style={{fontFamily: "var(--font-display)"}}>{label}</text>
+  const {size, x} = LANE_LETTERS[label] ?? {size: 13.2, x: 12}
+  return <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <text x={x} y={12 + size * 0.35} textAnchor="middle" fill="currentColor" fontSize={size} fontWeight="700" style={{fontFamily: "var(--font-display)"}}>{label}</text>
   </svg>
 }
+
+/* Every sidebar row has one shape, open or in the narrow rail, whichever rows a role sees (Michael, 2026-12-11): a
+   20px icon in the same place, 14px text, 40px tall, the icon seafoam on hover. So nothing moves when the sidebar
+   opens or Recents folds. Recents' own items are text only and stay shorter. */
+export const SIDE_ROW = "group flex w-full items-center gap-3 rounded-lg px-[10px] py-2.5 text-left text-sm transition-colors duration-150"
+export const SIDE_IDLE = "text-muted hover:bg-paper hover:text-ink"
+export const SIDE_ICON = "h-5 w-5 shrink-0 transition-colors group-hover:text-primaryink"
+/* The still or pulsing dot on a row's icon: a run in progress, something new, something waiting on this person. */
+export const SIDE_DOT = "absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary"
 
 export function Icon({name,className="h-4 w-4"}:{name:IconName,className?:string}) {
   return <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]}/></svg>
