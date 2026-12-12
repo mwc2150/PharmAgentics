@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react"
 import { createPortal } from "react-dom"
 import { Toaster, toast } from "sonner"
-import { Avatar, BrandMark, DocIcon, Icon, InView, Notice, RollIn, longDates, modelName, plainModels, plainValue, useModalFocus, type IconName } from "./agent/primitives"
+import { Avatar, BrandMark, DocIcon, Icon, InView, Notice, RollIn, SIDE_DOT, SIDE_ICON, SIDE_IDLE, SIDE_ROW, longDates, modelName, plainModels, plainValue, useModalFocus, type IconName } from "./agent/primitives"
 import { TelemetryWorkspace } from "./Telemetry"
 import { BRIEF_TITLE, RUN_TITLE, openInTransition, pageChange } from "./motion"
 import { SettingsWorkspace } from "./Settings"
@@ -907,15 +907,15 @@ function Recents({rows, active, onOpen, viewAll, onAnyClick}: RecentsProps & {on
   const [open,setOpen] = useState(readRecentsOpen)
   useEffect(()=>{ if (focusRecentsNext) { focusRecentsNext = false; head.current?.focus() } }, [])
   const toggle = () => setOpen(o => { try { window.localStorage.setItem(RECENTS_OPEN_KEY, o ? "0" : "1") } catch { /* a convenience only */ } return !o })
-  const quiet = "flex w-full items-center gap-2 rounded-lg px-[10px] py-1.5 text-left text-[13px] transition-colors duration-150"
+  const quiet = "flex w-full items-center gap-2 rounded-lg px-[10px] py-1.5 text-left text-sm transition-colors duration-150"
   // All briefings and All reports: an icon each, like the Recents clock and Share feedback, so the three line up
-  const links = viewAll.map(v => <button key={v.label} type="button" onClick={() => { v.go(); onAnyClick?.() }} className="group flex w-full items-center gap-3 rounded-lg px-[10px] py-2 text-left text-xs text-muted transition-colors duration-150 hover:bg-paper hover:text-ink">
-    <DocIcon label={v.mark} className="h-5 w-5 shrink-0 group-hover:text-primaryink"/><span className="flex-1">{v.label}</span><Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0"/></button>)
+  const links = viewAll.map(v => <button key={v.label} type="button" onClick={() => { v.go(); onAnyClick?.() }} className={`${SIDE_ROW} ${SIDE_IDLE}`}>
+    <DocIcon label={v.mark} className={SIDE_ICON}/><span className="flex-1">{v.label}</span><Icon name="chevronRight" className="h-3.5 w-3.5 shrink-0"/></button>)
   // folded, the clock carries the dot of a row that waits on this person, as it does in the rail
   const waiting = !open && rows.some(r => r.dot)
   return <>{!!rows.length && <section aria-label="Recents" className="pa-fade">
-    <h2><button ref={head} type="button" aria-expanded={open} aria-controls={list} onClick={toggle} className="group flex w-full items-center gap-3 rounded-lg px-[10px] py-2 text-xs font-medium text-muted transition-colors duration-150 hover:bg-paper hover:text-ink">
-      <span className="relative shrink-0"><Icon name="clock" className="h-5 w-5 group-hover:text-primaryink"/>{waiting && <span aria-hidden="true" className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-primary"/>}</span>
+    <h2><button ref={head} type="button" aria-expanded={open} aria-controls={list} onClick={toggle} className={`${SIDE_ROW} ${SIDE_IDLE} font-medium`}>
+      <span className="relative shrink-0"><Icon name="clock" className={SIDE_ICON}/>{waiting && <span aria-hidden="true" className={SIDE_DOT}/>}</span>
       <span className="flex-1 text-left">Recents{waiting && <span className="sr-only">, something waits on you</span>}</span>
       <Icon name="chevronRight" className={`h-3.5 w-3.5 shrink-0 transition-transform duration-200 ${open ? "rotate-90" : ""}`}/></button></h2>
     <div id={list} className="pa-expand" data-open={open || undefined} inert={!open}><div>
@@ -932,15 +932,15 @@ function Recents({rows, active, onOpen, viewAll, onAnyClick}: RecentsProps & {on
 }
 
 function SideNav({me, expanded, overview, forecast, telemetry, settings, briefingBusy, forecastBusy, onOverview, onBriefing, onForecast, onTelemetry, onSettings, onAnyClick, recents, onRecents}: {me: Me, expanded: boolean, overview: boolean, forecast: boolean, telemetry: boolean, settings: boolean, briefingBusy: boolean, forecastBusy: boolean, onOverview?: () => void, onBriefing?: () => void, onForecast: () => void, onTelemetry: () => void, onSettings: () => void, onAnyClick?: () => void, recents?: RecentsProps, onRecents?: () => void}) {
-  const row = (active: boolean) => `group flex w-full items-center gap-3 rounded-lg px-[10px] py-2.5 text-left text-sm transition-colors duration-150 ${active ? "bg-primarybg font-semibold text-ink" : "text-muted hover:bg-paper hover:text-ink"}`
+  const row = (active: boolean) => `${SIDE_ROW} ${active ? "bg-primarybg font-semibold text-ink" : SIDE_IDLE}`
   const label = (text: string) => <span className={expanded ? "truncate whitespace-nowrap pa-fade" : "sr-only"}>{text}</span>
   // A run still going shows a small dot (on the icon in the rail, at the row's end when open); the words are for screen readers.
   // Newly approved items show a still dot when that workspace is not open; busy wins when both apply.
-  const dot = (cls: string, pulse = true) => <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full bg-primary ${pulse ? "motion-safe:animate-pulse" : ""} ${cls}`}/>
+  const dot = (onIcon: boolean, pulse = true) => <span aria-hidden="true" className={`${onIcon ? SIDE_DOT : "ml-auto h-2 w-2 shrink-0 rounded-full bg-primary"} ${pulse ? "motion-safe:animate-pulse" : ""}`}/>
   const news = useApprovedNews()
   const item = (icon: IconName, text: string, active: boolean, go: () => void, busy = false, fresh = false) => {
     const mark = busy || (fresh && !active)
-    return <button aria-current={active ? "page" : undefined} title={expanded ? undefined : busy ? `${text} · in progress` : mark ? `${text} · newly approved` : text} className={row(active)} onClick={()=>{go();onAnyClick?.()}}><span className="relative shrink-0"><Icon name={icon} className={`h-5 w-5 shrink-0 transition-colors ${active ? "text-primaryink" : "group-hover:text-primaryink"}`}/>{mark && !expanded && dot("absolute -right-1 -top-1", busy)}</span>{label(text)}{busy ? <span className="sr-only">, in progress</span> : mark && <span className="sr-only">, newly approved</span>}{mark && expanded && dot("ml-auto", busy)}</button>
+    return <button aria-current={active ? "page" : undefined} title={expanded ? undefined : busy ? `${text} · in progress` : mark ? `${text} · newly approved` : text} className={row(active)} onClick={()=>{go();onAnyClick?.()}}><span className="relative shrink-0"><Icon name={icon} className={`h-5 w-5 shrink-0 transition-colors ${active ? "text-primaryink" : "group-hover:text-primaryink"}`}/>{mark && !expanded && dot(true, busy)}</span>{label(text)}{busy ? <span className="sr-only">, in progress</span> : mark && <span className="sr-only">, newly approved</span>}{mark && expanded && dot(false, busy)}</button>
   }
   return <div className="flex h-full flex-col">
     <div className="flex h-16 items-center gap-3 px-[14px]">
@@ -961,11 +961,11 @@ function SideNav({me, expanded, overview, forecast, telemetry, settings, briefin
         ? <Recents {...recents} onAnyClick={onAnyClick}/>
         : <div className="space-y-1">
           {onRecents && recents.rows.length > 0 && <button className={row(false)} title={recentsWaiting(recents) ? "Recents · something waits on you" : "Recents"} onClick={()=>{ focusRecentsNext = true; onRecents() }}>
-            <span className="relative shrink-0"><Icon name="clock" className="h-5 w-5 shrink-0 transition-colors group-hover:text-primaryink"/>{recentsWaiting(recents) && dot("absolute -right-1 -top-1", false)}</span>
+            <span className="relative shrink-0"><Icon name="clock" className={SIDE_ICON}/>{recentsWaiting(recents) && dot(true, false)}</span>
             <span className="sr-only">Recents{recentsWaiting(recents) ? ", something waits on you" : ""}: open the sidebar</span></button>}
           {/* in the rail, All briefings and All reports go straight to their lists, like the workspace icons */}
           {recents.viewAll.map(v => <button key={v.label} className={row(false)} title={v.label} onClick={()=>{ v.go(); onAnyClick?.() }}>
-            <DocIcon label={v.mark} className="h-5 w-5 shrink-0 transition-colors group-hover:text-primaryink"/><span className="sr-only">{v.label}</span></button>)}
+            <DocIcon label={v.mark} className={SIDE_ICON}/><span className="sr-only">{v.label}</span></button>)}
         </div>}</div>}
       <div className="space-y-1 border-t border-rule pt-2">
         <ShareFeedbackLink expanded={expanded} onOpen={onAnyClick}/>
