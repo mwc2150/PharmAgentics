@@ -56,7 +56,7 @@ def test_a_leader_gets_the_actors_and_no_prompt(user):
 def test_the_test_login_follows_the_view_it_is_in():
     c = signed_in("dev-tester")
     assert c.get("/api/briefing/agents").json()["prompts_shown"] is True
-    assert c.post("/api/me/view-as", json={"view": "leadership"}).status_code == 200
+    assert c.post("/api/me/view-as", json={"view": "director"}).status_code == 200
     body = c.get("/api/briefing/agents").json()
     assert body["prompts_shown"] is False and all("prompts" not in a for a in body["actors"])
     assert c.post("/api/me/view-as", json={"view": "analyst"}).status_code == 200

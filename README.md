@@ -48,7 +48,7 @@ _Last updated 2026-12-10._
 ## Try the app
 
 Open the [live app](https://pharmagentics-app-18389319270.us-central1.run.app) and sign in as `uat-tester`. This
-login can switch between five views from the account menu (top right, "View as"). After a quiet spell the first
+login can switch between seven views from the account menu (top right, "View as"), one for each persona login below. After a quiet spell the first
 sign-in takes 15 to 30 seconds while the sign-in service wakes up.
 
 | Login | Password | Role |
@@ -123,7 +123,7 @@ No API key is needed: without one, both lanes run on their scripted engines.
    uv run pytest
    ```
 
-4. Start the web app. The first command writes local secrets and prints the seven logins, which are the same as
+4. Start the web app. The first command writes local secrets and prints the eight logins, which are the same as
    above. The second builds and starts the app and its sign-in service.
 
    ```bash

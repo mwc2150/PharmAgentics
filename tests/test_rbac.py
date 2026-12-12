@@ -125,19 +125,23 @@ def test_forecast_roles_do_not_cross_lanes():
         assert client.post("/api/briefing/query", json=VALID).status_code == 403
 
 
-def test_test_login_switches_between_the_analyst_and_the_leadership_roles_of_both_lanes():
+def test_test_login_switches_between_the_seven_persona_views():
     client = signed_in("dev-tester")
     me = client.get("/api/me").json()
     assert me["tester"] is True and me["view_as"] == "analyst"
-    assert {lane: r["persona"] for lane, r in me["lanes"].items()} == {"briefing": "P1", "forecast": "CA"}
+    assert {lane: r["persona"] for lane, r in me["lanes"].items()} == {"briefing": "P1", "forecast": "FV"}
     assert client.get("/api/forecast/runs").status_code == 200
 
-    me = client.post("/api/me/view-as", json={"view": "leadership"}).json()
-    assert me["view_as"] == "leadership"
+    me = client.post("/api/me/view-as", json={"view": "director"}).json()
+    assert me["view_as"] == "director"
     assert {lane: (r["persona"], r["views"]) for lane, r in me["lanes"].items()} == {
-        "briefing": ("P3", ["leadership"]), "forecast": ("BM", ["leadership"])}
+        "briefing": ("P3", ["leadership"]), "forecast": ("FV", ["leadership"])}
     assert client.post("/api/briefing/query", json=VALID).status_code == 403  # now exactly the Brand Director's rights
-    assert client.get("/api/me").json()["view_as"] == "leadership"  # kept in the session
+    assert client.get("/api/me").json()["view_as"] == "director"  # kept in the session
+
+    for view, persona in (("forecast-analyst", "CA"), ("forecast-manager", "BM"), ("forecasting", "FM")):
+        me = client.post("/api/me/view-as", json={"view": view}).json()
+        assert {lane: r["persona"] for lane, r in me["lanes"].items()} == {"forecast": persona}  # Forecast only, like the login
 
     client.post("/api/me/view-as", json={"view": "analyst"})
     assert client.get("/api/me").json()["lanes"]["briefing"]["persona"] == "P1"
@@ -146,7 +150,7 @@ def test_test_login_switches_between_the_analyst_and_the_leadership_roles_of_bot
 def test_only_the_test_login_can_switch_views():
     client = signed_in("dev-analyst")
     assert client.get("/api/me").json()["tester"] is False
-    assert client.post("/api/me/view-as", json={"view": "leadership"}).status_code == 403
+    assert client.post("/api/me/view-as", json={"view": "director"}).status_code == 403
     assert client.get("/api/me").json()["lanes"]["briefing"]["persona"] == "P1"
 
 

@@ -124,6 +124,7 @@ def test_a_report_covers_one_brand():
     _settled(report)
     forecast_reports.put({**forecast_reports.get(report), "brand_id": "BXC"})
     sign_in("dev-tester")  # holds both grants, so only the one-brand rule can refuse
+    assert CLIENT.post("/api/me/view-as", json={"view": "forecast-analyst"}).status_code == 200
     assert CLIENT.post(f"/api/forecast/reports/{report}/runs", json={"run_id": b}).status_code == 409
 
 

@@ -249,9 +249,9 @@ def test_leaders_and_other_roles_cannot_read_a_scope():
         assert post_scope().status_code == code, who
     CLIENT.cookies.clear()
     assert post_scope().status_code == 401
-    sign_in("dev-tester")  # the test login views as an analyst by default, and as a leader after the switch
+    sign_in("dev-tester")  # the test login views as the Briefing analyst by default, and as the Brand Director after the switch
     assert post_scope().status_code == 200
-    assert CLIENT.post("/api/me/view-as", json={"view": "leadership"}).status_code == 200
+    assert CLIENT.post("/api/me/view-as", json={"view": "director"}).status_code == 200
     assert post_scope().status_code == 403
 
 

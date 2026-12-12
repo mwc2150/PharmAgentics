@@ -148,10 +148,10 @@ class ReleaseContext(BaseModel):
 
 
 class ViewAs(BaseModel):
-    """The test login's choice: the analyst roles (P1, CA), the Insights Manager (P2), the leadership roles (P3, BM) or the Marketer (P4)."""
+    """The test login's choice: one of the seven persona views (P1 to P4 in Briefing, CA, BM and FM in Forecast)."""
     model_config = ConfigDict(extra="forbid")
 
-    view: Literal["analyst", "insights", "leadership", "marketer", "forecasting"]
+    view: Literal["analyst", "insights", "director", "marketer", "forecast-analyst", "forecast-manager", "forecasting"]
 
 
 class ReviewRequest(BaseModel):

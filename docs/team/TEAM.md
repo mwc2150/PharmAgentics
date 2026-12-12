@@ -15,7 +15,7 @@ How to use, host, run and deploy the PharmAgentics web app. For the design behin
 | `uat-forecast-analyst` | Commercial Analyst (CA) | Asks Forecast questions, drafts reports, sends each to the Brand Manager, the Forecasting Manager, or both |
 | `uat-forecast-manager` | Brand Manager (BM) | Reviews the Forecast reports sent to them: approves, returns or rejects |
 | `uat-forecast-forecasting` | Forecasting Manager (FM) | Reviews the Forecast reports sent to them: approves, returns or rejects |
-| `uat-tester` | Test view | "View as" in the account menu switches between **Analyst** (P1 and CA), **Insights Manager** (P2 and FV), **Leadership** (P3 and BM), **Marketer** (P4 and FV) and **Forecasting Manager** (FM, Forecast only). Its events and feedback are marked `test` |
+| `uat-tester` | Test view | "View as" in the account menu switches between seven views, one per persona login with exactly its rights: **Briefing** Commercial Analyst (P1), Insights Manager (P2), Brand Director (P3) and Marketer (P4), each with approved-only Forecast access (FV); **Forecast** Commercial Analyst (CA), Brand Manager (BM) and Forecasting Manager (FM), Forecast only. Its events and feedback are marked `test` |
 
 The eight demo passwords are shared on purpose for the synthetic-data app. Find them in [`deploy/demo-credentials.env`](../../deploy/demo-credentials.env) or run `uv run python deploy/make_env.py` to print them. Never commit `deploy/.env.uat` (it holds the service secrets) or paste those secrets into chat, issues or slides.
 

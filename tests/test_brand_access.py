@@ -258,12 +258,14 @@ def test_tester_switch_retains_actual_grants_and_forecast_follows_them():
     c = signed_in("dev-bxc-only")
     me = c.get("/api/me").json()
     assert me["brand_ids"] == ["BXC"] and me["lanes"]["forecast"]["available"] is True
-    me = c.post("/api/me/view-as", json={"view": "leadership"}).json()
+    me = c.post("/api/me/view-as", json={"view": "director"}).json()
     assert me["brand_ids"] == ["BXC"] and me["lanes"]["forecast"]["available"] is True
     assert c.get("/api/briefing/context").json()["product_ids"] == ["BXC"]
+    me = c.post("/api/me/view-as", json={"view": "forecast-manager"}).json()
+    assert me["brand_ids"] == ["BXC"] and me["lanes"]["forecast"]["available"] is True
     for path in ("/api/forecast/runs", "/api/forecast/status", "/api/forecast/drivers"):
         assert c.get(path).status_code == 200
-    c.post("/api/me/view-as", json={"view": "analyst"})
+    c.post("/api/me/view-as", json={"view": "forecast-analyst"})
     assert [b["id"] for b in c.get("/api/forecast/context").json()["brands"]] == ["BXC"]
     assert c.post("/api/forecast/scope", json={"question": "What changed?", "brand_id": "BXA"}).status_code == 403
 

@@ -63,7 +63,7 @@ def test_starting_values_mirror_todays_access():
 
 def test_endpoint_returns_the_callers_clearance_per_lane():
     c = signed_in("dev-tester")
-    assert c.post("/api/me/view-as", json={"view": "leadership"}).status_code == 200
+    assert c.post("/api/me/view-as", json={"view": "director"}).status_code == 200  # P3, with Forecast Viewer
     body = c.get("/api/classification")
     assert body.status_code == 200 and body.headers["cache-control"] == "no-store"
     data = body.json()

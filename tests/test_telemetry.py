@@ -154,7 +154,7 @@ def test_usage_endpoint_shows_only_the_signed_in_lanes_and_no_person():
     ("dev-forecast-analyst", 200, 200),
     ("dev-forecast-manager", 200, 200),
     ("dev-forecast-forecasting", 200, 200),
-    ("dev-tester", 200, 200),
+    ("dev-tester", 200, 403),  # the default view is the Briefing analyst's
     ("dev-norole", 403, 403),
 ])
 def test_evaluation_access_by_role_and_lane(user, evaluation_status, drivers_status):
@@ -166,10 +166,12 @@ def test_evaluation_access_by_role_and_lane(user, evaluation_status, drivers_sta
 
 
 @pytest.mark.parametrize("view,lanes", [
-    ("analyst", {"briefing", "forecast"}),
+    ("analyst", {"briefing"}),
     ("insights", {"briefing"}),
-    ("leadership", {"briefing", "forecast"}),
+    ("director", {"briefing"}),
     ("marketer", {"briefing"}),
+    ("forecast-analyst", {"forecast"}),
+    ("forecast-manager", {"forecast"}),
     ("forecasting", {"forecast"}),
 ])
 def test_the_tester_keeps_evaluation_for_the_active_workflows(view, lanes):
@@ -216,8 +218,10 @@ def test_cases_go_to_analysts_in_their_lane_and_to_the_tester_only():
     briefing = signed_in("dev-analyst").get("/api/telemetry").json()
     assert [s["lane"] for s in briefing["cases"]["systems"]] == ["briefing"]
     assert [s["lane"] for s in signed_in("dev-forecast-analyst").get("/api/telemetry").json()["cases"]["systems"]] == ["forecast"]
-    tester = signed_in("dev-tester").get("/api/telemetry").json()
-    assert {s["lane"] for s in tester["cases"]["systems"]} == {"briefing", "forecast"}
+    tester = signed_in("dev-tester")
+    assert {s["lane"] for s in tester.get("/api/telemetry").json()["cases"]["systems"]} == {"briefing"}
+    tester.post("/api/me/view-as", json={"view": "forecast-analyst"})
+    assert {s["lane"] for s in tester.get("/api/telemetry").json()["cases"]["systems"]} == {"forecast"}
 
 
 def test_leadership_roles_get_no_cases_block():
@@ -227,11 +231,12 @@ def test_leadership_roles_get_no_cases_block():
         assert "cases" not in body and "P1-Q1" not in json.dumps(body) and "BM-Q1" not in json.dumps(body)
 
 
-def test_the_tester_keeps_the_per_case_table_in_the_leadership_view():
+def test_the_tester_keeps_the_per_case_table_in_the_leader_views():
     _with_cases()
     c = signed_in("dev-tester")
-    assert c.post("/api/me/view-as", json={"view": "leadership"}).status_code == 200
-    assert {s["lane"] for s in c.get("/api/telemetry").json()["cases"]["systems"]} == {"briefing", "forecast"}
+    for view, lane in (("director", "briefing"), ("forecast-manager", "forecast")):
+        assert c.post("/api/me/view-as", json={"view": view}).status_code == 200
+        assert {s["lane"] for s in c.get("/api/telemetry").json()["cases"]["systems"]} == {lane}
 
 
 def test_for_lanes_drops_cases_without_case_lanes():

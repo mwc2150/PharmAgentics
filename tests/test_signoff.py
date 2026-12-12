@@ -91,7 +91,7 @@ EXPECTED = {
     "P4": {"read": {**dict.fromkeys(STATES, 404), "signed_off": 200}, **{a: dict.fromkeys(STATES, 403) for a in ACTIONS[1:]}},
 }
 ACTORS = [("P1", "dev-analyst", None), ("P2", "dev-insights", None), ("P3", "dev-director", None), ("P4", "dev-marketer", None),
-          ("P1", "dev-tester", "analyst"), ("P2", "dev-tester", "insights"), ("P3", "dev-tester", "leadership"), ("P4", "dev-tester", "marketer")]
+          ("P1", "dev-tester", "analyst"), ("P2", "dev-tester", "insights"), ("P3", "dev-tester", "director"), ("P4", "dev-tester", "marketer")]
 
 
 def seed(shape: str) -> str:
@@ -316,9 +316,9 @@ def test_leader_payload_is_one_function_per_persona_and_never_carries_evidence()
 # --- the test login --------------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("view,persona,views_,forecast_persona,forecast_actions", [
-    ("analyst", "P1", ["analyst", "leadership"], "CA", ["run", "read"]),
+    ("analyst", "P1", ["analyst", "leadership"], "FV", ["read"]),
     ("insights", "P2", ["analyst", "leadership"], "FV", ["read"]),
-    ("leadership", "P3", ["leadership"], "BM", ["read", "review"]),
+    ("director", "P3", ["leadership"], "FV", ["read"]),
     ("marketer", "P4", ["leadership"], "FV", ["read"]),
 ])
 def test_the_test_login_switches_between_all_four_briefing_personas(view, persona, views_, forecast_persona, forecast_actions):
@@ -334,7 +334,7 @@ def test_the_test_login_switches_between_all_four_briefing_personas(view, person
 
 def test_only_the_test_login_switches_and_only_to_a_known_view():
     assert signed_in("dev-insights").post("/api/me/view-as", json={"view": "analyst"}).status_code == 403
-    assert signed_in("dev-tester").post("/api/me/view-as", json={"view": "director"}).status_code == 422
+    assert signed_in("dev-tester").post("/api/me/view-as", json={"view": "leadership"}).status_code == 422  # the shared view is gone
 
 
 def test_insights_and_marketer_logins_have_both_brands_and_their_own_roles():

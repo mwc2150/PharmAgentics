@@ -506,7 +506,7 @@ export function TelemetryWorkspace({ label, tester }: { label?: ReactNode, teste
       {!!devRuns.length && <RunsDetails title="All runs" runs={devRuns}/>}
       {!!otherRuns.length && <RunsDetails title="Re-scored baselines and holdout runs" runs={otherRuns}/>}
     </>}
-    <ForecastDriverRecovery/>
+    {u?.lanes.forecast && <ForecastDriverRecovery/>}{/* only for accounts with Forecast Evaluation; others would get 403 */}
     {tester && <><Heading title="Feedback review" note="Lessons and cases proposed from answer votes and saved threads. Approving one queues it; it reaches the golden set through a reviewed pull request."/><FeedbackReview/><Heading title="Questionnaire responses"/><FeedbackResponses/></>}
   </div>
 }

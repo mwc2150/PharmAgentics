@@ -1,6 +1,6 @@
 // Forecast driver recovery on the Evaluation page (fcst-002): does each system name the drivers that act in a
 // window, and no others? Rules against the model investigator (the comparison arm). Exported by `eval drivers`.
-// Shown only to Forecast roles: anyone else gets 403 from the route and this renders nothing.
+// Shown only to accounts with Forecast Evaluation access (Telemetry.tsx mounts it only then; the route refuses others).
 import { useEffect, useState } from "react"
 import { forecastDrivers, type DriverBoard } from "./agent/forecastApi"
 import { Icon, RollIn, modelName, when } from "./agent/primitives"

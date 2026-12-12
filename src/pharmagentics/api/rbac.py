@@ -17,7 +17,9 @@ from pathlib import Path
 from fastapi import HTTPException, Request
 
 POLICY_FILE = Path(__file__).with_name("roles.json")
-ANALYST, LEADERSHIP, INSIGHTS, MARKETER, FORECASTING = "analyst", "leadership", "insights", "marketer", "forecasting"
+# The test login's views (roles.json test_role): one per persona login.
+ANALYST, INSIGHTS, DIRECTOR, MARKETER = "analyst", "insights", "director", "marketer"
+FORECAST_ANALYST, FORECAST_MANAGER, FORECASTING = "forecast-analyst", "forecast-manager", "forecasting"
 
 
 @dataclass(frozen=True)
@@ -47,7 +49,7 @@ def test_views() -> dict[str, dict[str, str]]:
 
 
 def test_role() -> str | None:
-    """The realm role of the test login, which switches between the analyst and the leadership roles."""
+    """The realm role of the test login, which switches between the seven persona views."""
     return (policy().get("test_role") or {}).get("name")
 
 

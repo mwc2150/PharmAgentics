@@ -82,3 +82,9 @@ def test_a_model_choice_outside_the_menu_is_dropped(monkeypatch):
     assert out["trajectory"]["advisor"] == {"by": "model", "chosen": ["holiday_nearby"], "llm_calls": 1}
     assert "Labor Day" in advice(out) and "Market access" not in advice(out)
     assert '"cards"' in seen["brief"]
+
+
+def test_the_decision_log_names_the_checks_in_words():
+    out = answer(PACIFIC_Q, advisor="all")
+    target = next(d["target"] for d in out["report"]["decisions"] if d["action"] == "extra_checks")
+    assert "_" not in target and "a competitor's local share" in target  # the keys stay in the trajectory only

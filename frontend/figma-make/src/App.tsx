@@ -130,10 +130,12 @@ function EvidenceDrawer({result, selectedId, onClose, flagged = [], marking}: {r
   </div>
 }
 
-// The test login can switch between Analyst (P1, CA), Insights Manager (P2, FV), Leadership (P3, BM),
-// Marketer (P4, FV) and Forecasting Manager (FM). Insights Manager and Marketer see approved Forecast reports.
+// The test login can switch between the seven persona views, each with exactly that login's rights: the four Briefing
+// personas (P1 to P4, each also reading approved Forecast reports) and the three Forecast personas (CA, BM, FM).
 // The page reloads after a switch: which app and which Forecast view to show are decided once, from /api/me.
-const VIEW_CHOICES: readonly (readonly [ViewAs, string])[] = [["analyst", "Analyst"], ["insights", "Insights Manager"], ["leadership", "Leadership"], ["marketer", "Marketer"], ["forecasting", "Forecasting Manager"]]
+const VIEW_CHOICES: readonly (readonly [ViewAs, string])[] = [
+  ["analyst", "Briefing · Commercial Analyst"], ["insights", "Briefing · Insights Manager"], ["director", "Briefing · Brand Director"], ["marketer", "Briefing · Marketer"],
+  ["forecast-analyst", "Forecast · Commercial Analyst"], ["forecast-manager", "Forecast · Brand Manager"], ["forecasting", "Forecast · Forecasting Manager"]]
 function ViewAsSwitch({me}: {me: Me}) {
   const [busy,setBusy] = useState(false)
   const change = async (view: string) => {

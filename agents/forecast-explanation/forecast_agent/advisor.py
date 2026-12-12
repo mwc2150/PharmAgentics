@@ -36,6 +36,14 @@ CHECKS = {
                         "was missed.",
 }
 
+# How each check is named on screen (the decision log); the keys above stay in the trajectory.
+CHECK_NAMES = {
+    "competitor_local": "a competitor's local share",
+    "holiday_nearby": "a holiday next to these weeks",
+    "data_elsewhere": "feed flags nearby",
+    "owners_ruled_out": "an owner for each driver ruled out",
+}
+
 # The default: each intent gets the checks whose output answers it, so a leadership question stays short and nearby
 # feed problems appear only where the data itself is in question. Chosen by what each question asks, not by scores.
 BY_INTENT = {
@@ -63,7 +71,7 @@ def run(case: Case, by: str, spec: str | None = None) -> dict:
         lines = globals()[f"_{c}"](case)
         case.advice += [{"check": c, "text": no_digits_but_dates(t)} for t in lines]
     if chosen:
-        case.decide("model" if by == "model" and spec else "rules", "extra_checks", ", ".join(chosen), why)
+        case.decide("model" if by == "model" and spec else "rules", "extra_checks", "; ".join(CHECK_NAMES[c] for c in chosen), why)
     return {"by": by, "chosen": chosen, "llm_calls": calls}
 
 

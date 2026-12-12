@@ -26,7 +26,7 @@ from playwright.sync_api import BrowserContext, Page, TimeoutError as PWTimeout,
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# role -> (dev sign-in user, accessible name of its button on /auth/login). Names follow roles.json and auth.DEV_USERS.
+# role -> (dev sign-in user, its label on /auth/login, for reference only). The button is found by username.
 PERSONAS = {
     "analyst": ("dev-analyst", "Ace briefing-analyst, brand-bxa, brand-bxc"),
     "director": ("dev-director", "Diana briefing-director, brand-bxa, brand-bxc"),
@@ -252,7 +252,7 @@ class Review:
         page.set_default_timeout(20000)
         self.attach(page)
         page.goto(f"{self.base}/auth/login")
-        page.get_by_role("button", name=PERSONAS[who][1], exact=True).click()
+        page.locator(f'button[name="username"][value="{PERSONAS[who][0]}"]').click()  # by username: labels list roles, which change
         page.get_by_role("heading", level=1).first.wait_for(timeout=20000)
         page.wait_for_timeout(1200)
         return page
@@ -295,6 +295,7 @@ class Review:
         page.keyboard.press("Escape")
 
     def generate_brief(self, page: Page, territory: str, shot_prefix: str = "", brand: str | None = None) -> None:
+        self.to_nav(page, "Weekly briefing")
         page.get_by_role("tab", name="New briefing").click()
         page.wait_for_timeout(800)
         if brand:  # the brief's brand is a form field, separate from the Overview's toggle (2026-11-27)
@@ -343,6 +344,7 @@ def analyst_desktop(r: Review, page: Page) -> None:
     r.step("territory-drawer", drawer)
 
     def form():
+        r.to_nav(page, "Weekly briefing")  # the form left the Overview (brief-015)
         page.get_by_role("tab", name="New briefing").click()
         page.wait_for_timeout(800)
         r.shot(page, "new-briefing-form", full=True)
@@ -363,8 +365,7 @@ def analyst_desktop(r: Review, page: Page) -> None:
     def brief():
         r.generate_brief(page, "Southeast")
         r.shot(page, "brief-analyst-view", full=True)
-        promo = page.locator("li", has_text="Promotion:").get_by_role("button").first
-        promo.click()
+        page.get_by_role("button", name=re.compile(r"^Open the query behind")).first.click()
         page.get_by_role("dialog").wait_for(timeout=8000)
         r.shot(page, "evidence-drawer")
         r.close_dialog(page)
@@ -383,8 +384,12 @@ def analyst_desktop(r: Review, page: Page) -> None:
                  "Which territory dropped the most and why?"]
         page.get_by_role("button", name=asked[0]).click()
         page.wait_for_timeout(2500)
+        box = page.get_by_role("textbox", name=re.compile("Ask about this brief|Pick a suggested question"))
+        if box.count() and (box.first.is_disabled() or box.first.get_attribute("readonly") is not None):
+            asked = asked[:1]  # free-text questions need the agent; without a model only the suggested ones run
+            r.notes["followup_free_text"] = "disabled without a model"
         for q in asked[1:]:
-            page.get_by_role("textbox", name="Ask about this brief").fill(q)
+            box.first.fill(q)
             page.get_by_role("button", name="Send").click()
             page.wait_for_timeout(2500)
         items = region.locator("li").all_inner_texts()
@@ -420,6 +425,7 @@ def analyst_desktop(r: Review, page: Page) -> None:
     r.step("approve-and-approved-list", decide)
 
     def how():
+        r.to_nav(page, "Weekly briefing")
         page.get_by_role("tab", name="New briefing").click()
         page.get_by_role("button", name="How it works").click()
         page.wait_for_timeout(1000)
@@ -442,7 +448,7 @@ def director_desktop(r: Review, page: Page) -> None:
         page.wait_for_timeout(800)
         r.shot(page, "vote-under-static-summary")
     r.step("executive-summary", open_brief)
-    r.step("evaluation", lambda: (r.to_nav(page, "Evaluation"), r.shot(page, "evaluation", full=True)))
+    r.notes["director_has_evaluation_nav"] = bool(page.get_by_role("navigation", name="Workspaces").get_by_role("button", name=re.compile("Evaluation")).count())  # closed to Briefing leaders (brief-012)
     r.step("feedback", lambda: r.open_feedback(page))
 
 
@@ -451,14 +457,14 @@ def forecast_desktop(r: Review, page: Page) -> None:
 
     def ask(chip: str, tag: str) -> None:
         page.get_by_role("button", name=chip).first.click()
-        page.get_by_role("heading", name="How the agent reads your question").wait_for(timeout=15000)
+        page.get_by_role("heading", name="Check what will be investigated").wait_for(timeout=15000)
         r.shot(page, f"{tag}-scope-check", full=True)
         page.get_by_role("button", name="Investigate").click()
         page.get_by_role("heading", name="Follow-up questions").wait_for(timeout=60000)
         r.shot(page, f"{tag}-investigation", full=True)
 
     def question_one():
-        ask("Week of 2026-08-24: How much of the miss does each driver explain?", "q1")
+        ask("Week of Aug 24, 2026: How much of the miss does each driver explain?", "q1")
         chips_before = [b for b in page.get_by_role("region").locator("button").all_inner_texts() if b]
         page.get_by_role("button", name="Why was this driver accepted?").click()
         page.wait_for_timeout(3500)
@@ -476,15 +482,17 @@ def forecast_desktop(r: Review, page: Page) -> None:
         r.shot(page, "report-leadership-preview", full=True)
         page.get_by_role("button", name="Analyst view").click()
         page.wait_for_timeout(500)
-        page.get_by_role("button", name="Submit to Brand Manager").click()
+        page.get_by_role("button", name=re.compile(r"^Submit to the ")).click()  # reviewers picked by checkbox (fcst-002 FR-024)
         page.wait_for_timeout(2000)
         r.shot(page, "report-submitted")
     r.step("report-and-submit", report)
 
     def question_two():
+        page.goto(r.base + "/")
+        page.wait_for_timeout(1500)
         page.get_by_role("tab", name="New explanation").click()
         page.get_by_role("button", name="All forecast questions").click() if page.get_by_role("button", name="All forecast questions").count() else None
-        ask("Week of 2026-05-04, New England: Is the deviation reliable, or a data issue?", "q2-reliability")
+        ask("Week of May 4, 2026, New England: Is the deviation reliable, or a data issue?", "q2-reliability")
     r.step("forecast-question-2-reliability", question_two)
 
     def question_three():
@@ -493,7 +501,7 @@ def forecast_desktop(r: Review, page: Page) -> None:
             page.get_by_role("button", name="All forecast questions").click()
         page.get_by_role("textbox", name="Your question").fill("Why did Southeast miss forecast in the week of 2026-08-24?")
         page.get_by_role("button", name="Read my question").click()
-        page.get_by_role("heading", name="How the agent reads your question").wait_for(timeout=15000)
+        page.get_by_role("heading", name="Check what will be investigated").wait_for(timeout=15000)
         r.shot(page, "q3-southeast-scope-check")
     r.step("forecast-question-3-southeast", question_three)
     r.step("evaluation", lambda: (r.to_nav(page, "Evaluation"), r.shot(page, "evaluation", full=True)))
@@ -509,7 +517,7 @@ def manager_desktop(r: Review, page: Page) -> None:
     r.step("approved-reports-empty-state", empty_approved)
 
     def review():
-        page.get_by_role("button", name=re.compile(r"Awaiting Brand Manager approval")).first.click()
+        page.get_by_role("button", name=re.compile(r"Awaiting the Brand Manager")).first.click()
         page.get_by_role("button", name="Approve", exact=True).wait_for(timeout=15000)
         r.shot(page, "report-for-review", full=True)
         page.get_by_role("button", name="Approve", exact=True).click()
@@ -535,11 +543,11 @@ def tester_desktop(r: Review, page: Page) -> None:
 
     def switch_view():
         page.get_by_role("button", name=re.compile(r"^Account:")).click()
-        page.get_by_role("menuitemradio", name="Leadership").click()
+        page.get_by_role("menuitemradio", name="Briefing · Brand Director").click()
         page.wait_for_timeout(2000)
         r.shot(page, "view-as-leadership")
         page.get_by_role("button", name=re.compile(r"^Account:")).click()
-        page.get_by_role("menuitemradio", name="Analyst").click()
+        page.get_by_role("menuitemradio", name="Forecast · Commercial Analyst").click()  # the Forecast steps next
         page.wait_for_timeout(1500)
     r.step("view-as-switch", switch_view)
 

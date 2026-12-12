@@ -33,7 +33,7 @@ Open http://localhost:8080 and sign in with one of the eight shared logins below
 | `uat-forecast-analyst` | Commercial Analyst (CA) | `UAT_PASSWORD_FORECAST_ANALYST` |
 | `uat-forecast-manager` | Brand Manager (BM) | `UAT_PASSWORD_FORECAST_MANAGER` |
 | `uat-forecast-forecasting` | Forecasting Manager (FM) | `UAT_PASSWORD_FORECAST_FORECASTING` |
-| `uat-tester` | Test view with realm role `tester` and development login `dev-tester`. "View as" switches between Analyst (P1, CA), Insights Manager (P2, FV), Leadership (P3, BM), Marketer (P4, FV) and Forecasting Manager (FM, Forecast only) | `UAT_PASSWORD_TESTER` |
+| `uat-tester` | Test view with realm role `tester` and development login `dev-tester`. "View as" switches between seven views, one per persona login with exactly its rights: Briefing Commercial Analyst (P1), Insights Manager (P2), Brand Director (P3) and Marketer (P4), each with approved-only Forecast access (FV); Forecast Commercial Analyst (CA), Brand Manager (BM) and Forecasting Manager (FM), Forecast only | `UAT_PASSWORD_TESTER` |
 
 Brand grants (core-010): the four Briefing logins and `uat-tester` hold `brand-bxa` and `brand-bxc`; the three Forecast logins hold both too (Lipidara has a forecast series since 2026-12-09). The dev stand-ins mirror this: `dev-analyst`, `dev-insights`, `dev-director`, `dev-marketer`, `dev-forecast-analyst`, `dev-forecast-manager`, `dev-forecast-forecasting`, `dev-tester`.
 
