@@ -53,7 +53,7 @@ sign-in takes 15 to 30 seconds while the sign-in service wakes up.
 
 | Login | Password | Role |
 | :- | :- | :- |
-| `uat-tester` | `CedarMangoKite47` | Five views, switched from the account menu |
+| `uat-tester` | `CedarMangoKite47` | Seven views, one per persona, switched from the account menu |
 | `uat-briefing-analyst` | `1kS0UoPCUFR9aqw4` | Commercial Analyst: writes a briefing and sends it for sign-off |
 | `uat-briefing-insights` | `Potk5cY8snyayrHb` | Insights Manager: signs a briefing off or returns it |
 | `uat-briefing-director` | `J41a1R8lgkZUmkv2` | Brand Director: reads signed-off briefings only |
