@@ -31,7 +31,7 @@ import {
   type Stage, type TrailEntry, type TriageDecision, type TriagePlan, type TriageRecord, type ViewAs,
 } from "./agent/briefingApi"
 import {
-  addReportRun, askFollowup, askForecast, forecastContext, createReport, draftReport, listReports, openReport, pinFollowup,
+  addReportRun, askFollowup, askForecast, deleteForecast, deleteReport, forecastContext, createReport, draftReport, listReports, openReport, pinFollowup,
   removeReportRun, restoreReportVersion, reviewReport, submitReport, unpinFollowup, type ReportSummary, type ReportView, type Recipient, type Reviewer, forecastScope, listForecasts, openForecast, reviewForecast, submitForecast,
   type Cite, type NumberFlag, type PlacedNumber, type ForecastContext, type ForecastEngine, type ForecastRun, type ForecastScope, type ForecastSummary,
 } from "./agent/forecastApi"
@@ -491,25 +491,51 @@ function ForecastReports({me, onOpenRun, onEditing, onShowing}: {me: Me, onOpenR
   useEffect(()=>{ onEditing?.(!!open); onShowing?.(open ? `r${open}` : null) }, [open])  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>{ onEditing?.(false); onShowing?.(null) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
   if (open) return <ReportEditor id={open} analyst={analyst} canPreview={canPreview} onBack={()=>pageChange(()=>setOpen(null))} onOpenRun={onOpenRun}/>
-  const rows = all.items
-  type Entry = {key: string, title: string, line: ReactNode, open: () => void}
+  // Deleted here stay hidden until the lists reload; the server refuses anything with the reviewers or approved.
+  const [gone,setGone] = useState<Set<string>>(()=>new Set())
+  const [confirming,setConfirming] = useState<string | null>(null)
+  const [deleting,setDeleting] = useState(false)
+  const [deleteError,setDeleteError] = useState<string | null>(null)
+  const rows = all.items && all.items.filter(x=>!gone.has(`r${x.id}`))
+  type Entry = {key: string, title: string, line: ReactNode, open: () => void, remove?: () => Promise<void>}
+  const removable = (status: string) => analyst && ["not_submitted", "returned", "rejected"].includes(status)
   const report = (x: ReportSummary): Entry => ({key: `r${x.id}`, title: x.title, open: ()=>pageChange(()=>setOpen(x.id)),
+    remove: removable(x.review_status) ? ()=>deleteReport(x.id) : undefined,
     line: <>{x.review_status === "approved" && all.isNew(x) && <><span className="font-semibold text-primaryink">New</span> · </>}Report · {x.findings} pinned item{x.findings === 1 ? "" : "s"}{x.version ? ` · version ${x.version}` : ""} · {reportReviewLabel(x.review_status, x.recipients)}</>})
   const run = (x: ForecastSummary): Entry => ({key: `q${x.forecast_run_id}`, title: x.question ?? x.headline, open: ()=>onOpenRun(x.forecast_run_id),
+    remove: removable(x.review_status) && x.job_status !== "running" ? ()=>deleteForecast(x.forecast_run_id) : undefined,
     line: x.job_status === "running" ? "Question · investigating…" : <>Question · {labelTerritory(x.territory_id)} · miss {formatNumber(x.variance_trx)} TRx · {forecastReviewLabel(x.review_status)}</>})
-  const of = (...states: string[]) => [...(rows ?? []).filter(x=>states.includes(x.review_status)).map(report), ...(runs ?? []).filter(x=>states.includes(x.review_status)).map(run)]
+  const liveRuns = runs && runs.filter(x=>!gone.has(`q${x.forecast_run_id}`))
+  const of = (...states: string[]) => [...(rows ?? []).filter(x=>states.includes(x.review_status)).map(report), ...(liveRuns ?? []).filter(x=>states.includes(x.review_status)).map(run)]
+  const confirmDelete = async (x: Entry) => {
+    if (!x.remove) return
+    setDeleting(true); setDeleteError(null)
+    try { await x.remove(); setGone(g=>new Set(g).add(x.key)); setConfirming(null); window.dispatchEvent(new Event(RECENTS_REFRESH)) }
+    catch (e) { setDeleteError(e instanceof Error ? e.message : String(e)) }
+    finally { setDeleting(false) }
+  }
   // A leader's "needs you" is what waits for their own decision; a report they decided that still waits for the other
   // reviewer, or that went back to the analyst, is with others.
   const pending = (rows ?? []).filter(x=>x.review_status === "pending_review")
-  const pendingRuns = (runs ?? []).filter(x=>x.review_status === "pending_review").map(run)
+  const pendingRuns = (liveRuns ?? []).filter(x=>x.review_status === "pending_review").map(run)
   const needs = analyst ? [...of("returned"), ...of("not_submitted")] : [...pending.filter(x=>x.awaits_you).map(report), ...pendingRuns]
   const other = analyst ? of("pending_review") : [...pending.filter(x=>!x.awaits_you).map(report), ...of("returned")]
   const rejected = of("rejected")
-  const list = (xs: Entry[]) => <ul className={`${PANEL} pa-stagger mt-2 divide-y divide-rule`}>{xs.map(x=><li key={x.key}><button onClick={x.open} className="group flex w-full items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-paper/60"><span className="min-w-0"><span className="block text-sm">{x.title}</span><span className="mt-0.5 block text-xs text-muted tabular-nums">{x.line}</span></span><Icon name="chevronRight" className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primaryink"/></button></li>)}</ul>
-  const part = (title: string, xs: Entry[], empty: string, note?: string) => <section><h3 className="text-sm font-semibold">{title}</h3>{note && <p className="mt-0.5 text-xs text-muted">{note}</p>}{rows === null || runs === null ? <div className="mt-2"><ListSkeleton/></div> : xs.length ? list(xs) : <p className="mt-2 text-sm text-muted">{empty}</p>}</section>
+  const list = (xs: Entry[]) => <ul className={`${PANEL} pa-stagger mt-2 divide-y divide-rule`}>{xs.map(x=><li key={x.key} className="flex items-center">
+    <button onClick={x.open} className="group flex min-w-0 flex-1 items-center justify-between gap-4 px-5 py-3.5 text-left transition-colors hover:bg-paper/60"><span className="min-w-0"><span className="block text-sm">{x.title}</span><span className="mt-0.5 block text-xs text-muted tabular-nums">{x.line}</span></span><Icon name="chevronRight" className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-primaryink"/></button>
+    {x.remove && (confirming === x.key
+      ? <span role="group" aria-label={`Delete ${x.title}?`} className="flex shrink-0 items-center gap-2 pr-4 text-xs">
+          <span className="text-muted">Delete?</span>
+          <button type="button" disabled={deleting} onClick={()=>void confirmDelete(x)} className="rounded-md border border-negline px-2 py-1 font-medium text-neg hover:bg-paper disabled:opacity-60">{deleting ? "Deleting…" : "Delete"}</button>
+          <button type="button" disabled={deleting} onClick={()=>{ setConfirming(null); setDeleteError(null) }} className="rounded-md px-2 py-1 text-muted hover:text-ink">Cancel</button>
+        </span>
+      : <button type="button" aria-label={`Delete ${x.title}`} title="Delete" onClick={()=>{ setConfirming(x.key); setDeleteError(null) }} className="mr-3 shrink-0 rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-paper hover:text-neg">Delete</button>)}
+  </li>)}</ul>
+  const part = (title: string, xs: Entry[], empty: string, note?: string) => <section><h3 className="text-sm font-semibold">{title}</h3>{note && <p className="mt-0.5 text-xs text-muted">{note}</p>}{rows === null || liveRuns === null ? <div className="mt-2"><ListSkeleton/></div> : xs.length ? list(xs) : <p className="mt-2 text-sm text-muted">{empty}</p>}</section>
   return <div className="space-y-8">
     {all.error && <Notice tone="error" role="alert">{all.error}</Notice>}
-    {analyst && <p className="text-sm text-muted">A report starts from a question: investigate it under New explanation, pin the follow-ups you want, then choose Create report. It is drafted from everything pinned and redrafts when the pins change; code checks every number before a reviewer sees it. You send it to the Brand Manager, the Forecasting Manager, or both.</p>}
+    {deleteError && <Notice tone="error" role="alert">{deleteError}</Notice>}
+    {analyst && <p className="text-sm text-muted">A report starts from a question: investigate it under New explanation, pin the follow-ups you want, then choose Create report. It is drafted from everything pinned and redrafts when the pins change; code checks every number before a reviewer sees it. You send it to the Brand Manager, the Forecasting Manager, or both. You can delete a question or report you no longer need, unless it is with the reviewers or approved; a question in a report goes after its report.</p>}
     {part("Approved", of("approved"), "Nothing approved yet. Reports and questions appear here once every reviewer approves them.", "What leadership sees: reports and questions their reviewers approved.")}
     {!viewer && <>
       {part("Needs you", needs, analyst ? "Nothing needs you. A question you investigate or a report you create stays here until you submit it." : "Nothing is waiting for your review.")}
@@ -899,6 +925,8 @@ type RecentsProps = {rows: RecentRow[], active: string | null, onOpen: (r: Recen
 // It sits at the foot of the sidebar, above Share feedback and Settings, and folds (Michael, 2026-11-27); this browser
 // keeps the choice. All briefings and All reports sit under the fold, always shown, as muted sidebar rows.
 const RECENTS_OPEN_KEY = "pa-recents-open"
+// Sent after something is deleted, so Recents drops it at once.
+const RECENTS_REFRESH = "pa-recents-refresh"
 const readRecentsOpen = () => { try { return window.localStorage.getItem(RECENTS_OPEN_KEY) !== "0" } catch { return true } }
 // The clock in the narrow rail opens the sidebar with Recents unfolded, and the fold's header takes the focus.
 let focusRecentsNext = false
@@ -1033,7 +1061,8 @@ function Shell({me, onBriefingHome, onBriefFromOverview, children, startInForeca
     const load = () => { void loadRecents(me).then(r=>{ if (live) setRecentRows(r) }) }
     load()
     window.addEventListener("focus", load)
-    return ()=>{ live = false; window.removeEventListener("focus", load) }
+    window.addEventListener(RECENTS_REFRESH, load)
+    return ()=>{ live = false; window.removeEventListener("focus", load); window.removeEventListener(RECENTS_REFRESH, load) }
   },[recentsKey])  // eslint-disable-line react-hooks/exhaustive-deps
   const toForecast = (o: Omit<ForecastOpen, "n">, section: ForecastSection) => pageChange(() => {
     setTelemetry(false); setSettings(false); setOverview(false); setForecast(true); setForecastVisited(true); setForecastSection(section)

@@ -717,6 +717,26 @@ def review(run_id: str, decision: ForecastReview, response: Response, who=Foreca
     return views.forecast_record(record, rbac.view_for(role, None))
 
 
+@router.delete("/runs/{run_id}")
+def delete_run(run_id: str, response: Response, who=Forecast) -> dict:
+    """The analyst deletes a question they no longer need. Not while it is still running, not one with the reviewers
+    or approved, and not one inside a report: delete the report first (its pinned findings come from this run)."""
+    _no_store(response)
+    p, role = who
+    rbac.allow(role, "run")
+    with forecast_store.LOCK:
+        record = _record(run_id, p)
+        if record.get("job_status") == "running" or any(f.get("status") == "running" for f in record.get("followups") or []):
+            raise HTTPException(status_code=409, detail="This question is still being investigated; delete it when it finishes.")
+        if record["review_status"] not in forecast_store.DELETABLE:
+            raise HTTPException(status_code=409, detail="A question that is with the reviewers or approved cannot be deleted.")
+        if forecast_reports.reports_with(run_id):
+            raise HTTPException(status_code=409, detail="This question is in a report. Delete the report first.")
+        forecast_store.delete(run_id)
+    store.record_event("forecast_run_deleted", **_who(p, role), forecast_run_id=run_id)
+    return {"deleted": run_id}
+
+
 # Reports: pinned findings drafted into one reviewed report (fcst-002).
 from . import forecast_reports  # noqa: E402
 

@@ -101,6 +101,8 @@ const R = (id: string, tail = "") => `/api/forecast/reports/${encodeURIComponent
 export async function listReports(): Promise<ReportSummary[]> { const v: unknown = await api("/api/forecast/reports"); object(v); if (!Array.isArray(v.reports)) throw new Error("Reports are unavailable."); return v.reports as ReportSummary[] }
 export async function createReport(body: { run_id: string; title?: string }): Promise<ReportView> { return report(await api("/api/forecast/reports", post(body))) }
 export async function addReportRun(id: string, run_id: string): Promise<ReportView> { return report(await api(R(id, "/runs"), post({ run_id }))) }
+export async function deleteReport(id: string): Promise<void> { await api(R(id), { method: "DELETE" }) }
+export async function deleteForecast(id: string): Promise<void> { await api(`/api/forecast/runs/${encodeURIComponent(id)}`, { method: "DELETE" }) }
 export async function removeReportRun(id: string, run_id: string): Promise<ReportView> { return report(await api(R(id, `/runs/${encodeURIComponent(run_id)}`), { method: "DELETE" })) }
 const RUN = (id: string, tail: string) => `/api/forecast/runs/${encodeURIComponent(id)}${tail}`
 export async function pinFollowup(runId: string, followupId: string): Promise<ForecastRun> { return run(await api(RUN(runId, `/pins/${encodeURIComponent(followupId)}`), post())) }

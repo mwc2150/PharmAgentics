@@ -217,6 +217,17 @@ def start_question(rid: str, request: dict, by: str, engine: str, brand_id: str 
         return _put(record)
 
 
+# What the analyst may delete: their own working items, never one with the reviewers or approved (approved items
+# are what leadership reads, and a pending one is waiting on a reviewer).
+DELETABLE = (NOT_SUBMITTED, RETURNED, REJECTED)
+
+
+def delete(rid: str) -> None:
+    """Remove a run's document. The caller checks it may go (forecast.delete_run)."""
+    with LOCK:
+        backend().delete(_key(rid))
+
+
 def update(rid: str, **fields) -> dict | None:
     """Change a run's fields. Re-reads the run first, so a review made meanwhile is kept."""
     return mutate(rid, lambda record: record.update(fields))

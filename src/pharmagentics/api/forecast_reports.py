@@ -111,6 +111,11 @@ def all_reports() -> list[dict]:
     return sorted(out, key=lambda r: r["created_at"], reverse=True)
 
 
+def reports_with(run_id: str) -> list[dict]:
+    """Every report that holds this run, whatever its review state."""
+    return [r for r in all_reports() if run_id in r.get("runs", [])]
+
+
 # ---- helpers ----------------------------------------------------------------------------------------------------
 
 def _engine():
@@ -432,6 +437,25 @@ def routes(Forecast) -> None:
             r["runs"] = [x for x in r["runs"] if x != run_id]
             put(r)
         return view(r, True)
+
+    @router.delete("/{rid}")
+    def delete_report(rid: str, response: Response, who=Forecast) -> dict:
+        """The analyst deletes a report that is not with the reviewers and not approved (a draft, a returned or a
+        rejected report). Its questions stay, free to go into another report or to be deleted themselves."""
+        response.headers["Cache-Control"] = "no-store"
+        p, role = who
+        rbac.allow(role, "run")
+        with _LOCK:
+            r = _record(rid, p)
+            if r["review_status"] not in forecast_store.DELETABLE:
+                raise HTTPException(status_code=409, detail="A report that is with the reviewers or approved cannot be deleted.")
+            if r["job"].get("status") == "drafting":
+                raise HTTPException(status_code=409, detail="The report is being drafted; delete it when drafting finishes.")
+            backend().delete(_key(rid))
+            for run_id in r["runs"]:
+                forecast_store.mutate(run_id, lambda rec: rec.pop("report_id", None) if rec.get("report_id") == rid else None)
+        store.record_event("forecast_report_deleted", **_who(p, role), report_id=rid)
+        return {"deleted": rid}
 
     @router.get("")
     def list_reports(response: Response, who=Forecast) -> dict:
