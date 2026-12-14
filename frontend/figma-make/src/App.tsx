@@ -490,12 +490,12 @@ function ForecastReports({me, onOpenRun, onEditing, onShowing}: {me: Me, onOpenR
   }, [open, all.items])
   useEffect(()=>{ onEditing?.(!!open); onShowing?.(open ? `r${open}` : null) }, [open])  // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>()=>{ onEditing?.(false); onShowing?.(null) }, [])  // eslint-disable-line react-hooks/exhaustive-deps
-  if (open) return <ReportEditor id={open} analyst={analyst} canPreview={canPreview} onBack={()=>pageChange(()=>setOpen(null))} onOpenRun={onOpenRun}/>
-  // Deleted here stay hidden until the lists reload; the server refuses anything with the reviewers or approved.
+  // Hooks stay above the early return below (rules of hooks). Deleted here stay hidden until the lists reload; the server refuses anything with the reviewers or approved.
   const [gone,setGone] = useState<Set<string>>(()=>new Set())
   const [confirming,setConfirming] = useState<string | null>(null)
   const [deleting,setDeleting] = useState(false)
   const [deleteError,setDeleteError] = useState<string | null>(null)
+  if (open) return <ReportEditor id={open} analyst={analyst} canPreview={canPreview} onBack={()=>pageChange(()=>setOpen(null))} onOpenRun={onOpenRun}/>
   const rows = all.items && all.items.filter(x=>!gone.has(`r${x.id}`))
   type Entry = {key: string, title: string, line: ReactNode, open: () => void, remove?: () => Promise<void>}
   const removable = (status: string) => analyst && ["not_submitted", "returned", "rejected"].includes(status)
