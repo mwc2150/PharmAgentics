@@ -22,45 +22,109 @@ lacks access to the brand's underlying context and risks making numerical claims
 That's where PharmAgentics comes in. PharmAgentics is a multi-agent platform that automates this first pass across
 two use cases:
 
-- **Weekly Brand-Performance Briefing** ([§5](briefing.qmd)): Identifies what changed, where, and why.
-- **Forecast Explanation** ([§6](forecast.qmd)): Explains forecast deviations and quantifies the drivers behind them.
+- **Weekly Brand-Performance Briefing** ([§2](briefing.qmd)): Identifies what changed, where, and why.
+- **Forecast Explanation** ([§3](forecast.qmd)): Explains forecast deviations and quantifies the drivers behind them.
 
-We built it around three goals: numerical accuracy, evidence traceability and human oversight. In each use case, code does the analysis and supplies each number, with every figure tracing back to the SQL query that produced it. Language models then read the question, gather all findings, and word the answer, and a person signs off before anything reaches leadership-- ensuring that we have human-in-the-loop (HITL) guardrails present to account for the inaccuracies which will undoubtedly present themselves from agent outputs. Due to the nature of real-world prescription data, all tables used here are synthetically generated (§3), as migrating the platform onto licensed data would be costly and would need data-use agreements beyond the scope of a semester project.
+## How it works
+We built our platform around three goals: numerical accuracy, evidence traceability and human oversight. Both use cases operate on a shared foundation of 14 synthetic data tables. We use DuckDB to create governed views, ensuring that both agents follow consistent definitions when calculating business metrics, and these views feed into our shared analytical tools. The Weekly Briefing agents access those tools through MCP (Model Context Protocol), while Forecast Explanation uses a rules-based investigation engine; both then pass through verification to the people who review them. 
 
-## The true value: time saved
+::: {#fig-platform}
+```{=html}
+<ol class="pa-flow">
+  <li><div class="pa-flow-box"><strong>Synthetic data</strong>14 tables</div></li>
+  <li><div class="pa-flow-box"><strong>Governed views</strong>DuckDB; one definition per metric</div></li>
+  <li><div class="pa-flow-box"><strong>Shared tools and evidence</strong>Tested analytical functions</div></li>
+  <li class="pa-flow-split">
+    <div class="pa-flow-box"><strong>Weekly Briefing agents</strong>Tools over MCP</div>
+    <div class="pa-flow-box"><strong>Forecast Explanation agent</strong>Rules-based investigation engine</div>
+  </li>
+  <li><div class="pa-flow-box"><strong>Verification</strong>Every number traced to its source</div></li>
+  <li><div class="pa-flow-box"><strong>Review and sign-off</strong>Role-based web app</div></li>
+</ol>
+```
 
-By our estimate of the briefing track alone, a first pass done by hand would take an analyst about three hours to complete. Reviewing a PharmAgentics draft in comparision takes ~30 minute.
-
-If you have a team of 20 analysts writing one brief a week each, that frees up about 50 hours a week, or over 100 days in a year for deep work in another analysis vectors. While these are not official stats as measuring them is the first job of a pilot release ([§9](lessons.qmd)), you can imagine the potential for a multi-agentic platform like ours in an actual production-grade setting.
-
-## Results at a glance
-
-::: {.pa-stats}
-::: {.pa-stat}
-[0.89 to 0.94]{.pa-stat-value}
-
-[Briefing key facts on development questions; target 0.85]{.pa-stat-label}
-:::
-::: {.pa-stat}
-[0.71 to 0.82]{.pa-stat-value}
-
-[the same on held-out questions, written apart from the system]{.pa-stat-label}
-:::
-::: {.pa-stat}
-[24 / 24]{.pa-stat-value}
-
-[medium or large planted causes named, and no false cause in 20 no-cause or trap cases]{.pa-stat-label}
-:::
-::: {.pa-stat}
-[92.5%]{.pa-stat-value}
-
-[plain-words Forecast questions read right by the model, against 60% for rules]{.pa-stat-label}
-:::
+The shared platform, left to right.
 :::
 
-The platform does a decent job at discovering key facts on held out questions, despite the held-out and planted-event results ([§8](results.qmd)) falling short of our development scores. This is to be expected since we tuned PharmAgentics on questions from the development set (being Cardiovela's and Lipidara's golden set), but regardless, more hill-climbing is needed in the briefing lane in order to raise our held out questions above our threshold / industry target of 85%. This would require generating more synthetic data, and refining the engine such that it will be robust to any new Rx that would be introduced in the future. 
+One of our most important architectural decisions was to separate numerical computation from language generation, to prevent unsupported numerical claims. In each use case, code does the analysis and supplies each number, with every figure tracing back to the SQL query that produced it. 
 
-As for the Forecast engine, it recovered every known driver in our probe tests (15 of 15, with no false driver), and its answers state about two-thirds of the numbers in the reference answers, against 6% for a model with no access to the data. The model's own contribution is reading the question (with governed data and tested tools serving it, of course). It read 92.5% of plain-words questions fully right, which is a level improvement against 60% for keyword rules.
+:::: {.pa-steps}
+::: {}
+[[1]{.pa-step-no}The model drafts]{.pa-step-name}
+
+[National TRx fell `{c17}` week over week]{.pa-step-example}
+
+
+:::
+::: {}
+[[2]{.pa-step-no}Code renders]{.pa-step-name}
+
+[National TRx fell 18% week over week]{.pa-step-example}
+
+
+:::
+::: {}
+[[3]{.pa-step-no}A verifier checks]{.pa-step-name}
+
+[Rejects unsupported digits]{.pa-step-example}
+
+
+:::
+::::
+
+Language models then read the question, gather all findings, and word the answer. Instead of generating a percentage directly, the model references a claim token, such as `{c17}`; our code replaces the token with the computed value (18%) and links it to its underlying SQL query, and the verifier then checks for unsupported numerical claims before the draft moves on to review. Lastly, a person signs off on the generated brief/explanation before anything reaches leadership-- ensuring that we have human-in-the-loop (HITL) guardrails present to account for the inaccuracies which will undoubtedly present themselves from agent outputs. 
+
+Due to the nature of real-world prescription data, all tables used here are synthetically generated ([below](#sec-data)), as migrating the platform onto licensed data would be costly and would need data-use agreements beyond the scope of a semester project.
+
+## Users and requirements {#sec-users}
+
+Following from eval-driven development approaches, we started from first principles by catering to the people who would actually use PharmAgentics: the internal pharma team. Under
+the guidance of our mentor Fab, we wrote seven personas, four for the briefing lane and three for the forecast lane.
+These aren't arbitrary roles. Each one is a role in the app with its own view (the seven views under **View as** in
+the live app), and for each one we wrote at least six questions it needs answered. Those 42 questions became our
+first golden set ([§4](results.qmd#sec-testing)). The Commercial Analyst runs both use cases, while everyone else
+reviews or reads what the analyst sends.
+
+| Use case | Persona | Role |
+|:--|:--|:--|
+| Weekly Briefing | Commercial Analyst | Requests a briefing, approves the plan, generates the report and sends it for sign-off |
+| | Insights Manager | Signs off on briefings or returns them |
+| | Brand Director | Reads signed-off briefings |
+| | Marketer | Reads signed-off briefings, with a focus on promotion |
+| Forecast Explanation | Commercial Analyst | Asks why the forecast missed, builds a report and sends it to one or both managers |
+| | Brand Manager | Reviews reports from a commercial perspective |
+| | Forecasting Manager | Reviews reports from a forecasting perspective |
+
+### What they need
+
+For a business user, the real question is whether they can trust what the agent hands them, so every answer has to
+meet five requirements. First, scope accuracy: it addresses the brand, territory and time period that were actually
+asked about. Second, traceability: every figure links back to the evidence behind it, so nobody has to take a number
+on faith. Third, uncertainty: it discloses data limitations and any change it can't explain, instead of guessing.
+Fourth, role-based review: a person reviews every output before an executive can see it. And finally, commercial
+governance: it uses approved terminology and never identifies an individual sales rep.
+
+## Synthetic data {#sec-data}
+
+Meghna generated our commercial data, and her efforts actually ended up working in our favour since that lets us check whether the
+agents find the right events for the right reasons, which real data could not tell us.
+
+| Dimension | Coverage |
+|:--|:--|
+| Time | 104 weeks, October 2024 to October 2026 |
+| Geography | 8 US territories |
+| Payers | 64 illustrative health plans across 4 payer channels |
+| Prescribers | 4 specialties |
+| Brands | Four fictional brands in one market: Cardiovela (the index brand) and Lipidara, the two the app analyses; Metacora, a competitor that launches in March 2026; and Vascriva, a background competitor that only counts toward market share |
+| Metrics | Weekly TRx, NRx, NBRx (new patients) and market share |
+| Commercial data | Formulary status, promotion, inventory, holiday calendar, feed metadata and restatements |
+| Forecast | A locked four-week-ahead forecast, with actuals |
+| Structure | 14 tables |
+
+### Problems built in
+
+The data carries the faults real feeds have, so the agents must catch them before they explain anything. This can be anything from duplicated and missing keys in data feeds; provisional actuals, and historical restatements; or locked forecasts that leave out unplanned shocks, such as a competitor launch. What the generator can't build in yet is how messy real causes are, with several overlapping at once, so our results are an upper
+bound on what the system would do with a real brand team ([§5](lessons.qmd)).
 
 ## Try it out for yourself
 

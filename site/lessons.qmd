@@ -1,4 +1,7 @@
-# Lessons, limits and next steps {#sec-lessons}
+# Conclusion {#sec-conclusion}
+
+Agents can do a commercial analyst's first pass in a way a reviewer can trust: every number traced, every
+assumption stated, and a person signing off.
 
 ## What we learned
 
@@ -25,11 +28,6 @@
 ## Next steps
 
 - Pilot with one brand team on real data, with their analysts reviewing every answer.
-- Measure the value in that pilot: the analyst time saved ([§1](index.qmd) estimates 50 hours a week for 20
+- Measure the value in that pilot: the analyst time saved ([§2](briefing.qmd) estimates 50 hours a week for 20
   analysts), and how often reviewers approve the first pass.
 - Widen testing: a second held-out set, plus held-out and Lipidara questions for Forecast.
-
-## Conclusion
-
-Agents can do a commercial analyst's first pass in a way a reviewer can trust: every number traced, every
-assumption stated, and a person signing off.

@@ -8,15 +8,11 @@ project. Modelled on the Qual2Cast site; the look is the web app's (DESIGN.md at
 
 | File | Page |
 | :- | :- |
-| `index.qmd` | §1 Overview: the team, the problem, the value (analyst time), results at a glance, the demo login |
-| `users.qmd` | §2 Users and requirements |
-| `data.qmd` | §3 Synthetic data |
-| `how-it-works.qmd` | §4 How it works: the platform, claim tokens, the shared workflow |
-| `briefing.qmd` | §5 Weekly Briefing |
-| `forecast.qmd` | §6 Forecast Explanation, with the worked example |
-| `testing.qmd` | §7 How we test |
-| `results.qmd` | §8 Results |
-| `lessons.qmd` | §9 Lessons, limits and next steps |
+| `index.qmd` | §1 Overview: the problem, users and requirements, synthetic data, how it works (the platform, claim tokens, the shared workflow), the demo login |
+| `briefing.qmd` | §2 Weekly Briefing: how a briefing is made, the three builds, the demo, the time it saves |
+| `forecast.qmd` | §3 Forecast Explanation, with the worked example |
+| `results.qmd` | §4 Evals and Results: how we test, then the Briefing and Forecast results |
+| `lessons.qmd` | §5 Conclusion: what we learned, Responsible AI, limits and next steps |
 | `acknowledgements.qmd` | Acknowledgements (unnumbered) |
 | `drivers.qmd`, `miss-split.qmd`, `glossary.qmd` | Appendices A to C |
 
