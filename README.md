@@ -4,6 +4,8 @@
 
 Live app: [pharmagentics-app-18389319270.us-central1.run.app](https://pharmagentics-app-18389319270.us-central1.run.app) (logins [below](#try-the-app))
 
+Project write-up: [mwc2150.github.io/PharmAgentics](https://mwc2150.github.io/PharmAgentics/)
+
 When a drug brand's weekly prescriptions move, a commercial analyst has to work out what changed, where, and why,
 before anyone can act on it. The same happens when a forecast misses. PharmAgentics is a multi-agent system that does
 that first pass. One agent team writes the weekly brand-performance briefing. A second explains a forecast miss by

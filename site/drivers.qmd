@@ -1,0 +1,14 @@
+# Commercial drivers {#sec-drivers}
+
+Both use cases test the same four commercial drivers, after first checking for data problems.
+
+| Driver | Evidence checked | Example |
+|:--|:--|:--|
+| Payer access | Coverage, formulary tier, prior authorization and step therapy, by health plan | A health plan starts requiring approval before it covers the brand. |
+| Promotion | Weekly sales rep calls by territory, compared with the territory's usual level | Sales reps make fewer calls than usual in the Southeast. |
+| Supply | Inventory fill rates and the share of orders on backorder | A distributor cannot fill orders on time, leaving pharmacies short of stock. |
+| Competition | Competitor launch dates and changes in prescription market share | Cardiovela loses share across all eight territories after Metacora launches. |
+
+In the worked example ([§6](forecast.qmd)), the national shortfall was 1,036 TRx (20.2% below forecast). Forecast
+Explanation attributed an estimated 655 to the Metacora launch and 213 to a rep coverage lapse in the Southeast,
+ruled out access and supply, and assigned 32 to the forecast's usual bias, leaving 136 unexplained.

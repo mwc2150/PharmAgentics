@@ -1,0 +1,20 @@
+# How the forecast miss is split {#sec-miss-split}
+
+Code splits the miss into parts that add up to it exactly. Rules decide which drivers count; no language model
+supplies a number.
+
+| Part of the miss | When it counts | How code sizes it (TRx) |
+|:--|:--|:--|
+| Competitor launch (Metacora) | A product launches and the brand's basket share falls after it. | Forecast × the brand's relative basket-share change against the four weeks before launch. It hit every territory, so there is no control. |
+| Territory event (promotion, supply, access) | Rep calls under 60% of the territory's median for two weeks or more; a fill rate under 90%; or a health plan tightens access. | The territory's miss, minus its forecast × the miss rate of control territories with no event of their own. |
+| Usual forecast bias | Every split: the forecast's error in normal weeks. | Forecast × the national miss rate before the competitor launch, on final actuals only. |
+| Unexplained | Whatever the other parts leave. | The miss minus the bias and the accepted drivers; never assigned to a driver. |
+
+A territory event is ruled out if any of these hold (the same rules in both engines):
+
+- the territory was already as far behind its controls in the eight weeks before the event began;
+- its gap is within the normal spread across the control territories;
+- the estimate points the opposite way from what the event would do.
+
+Holidays are ruled out, because the forecast already models them. Weeks whose actuals are still provisional are set
+aside first.
