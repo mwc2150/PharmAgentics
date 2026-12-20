@@ -1,6 +1,43 @@
-# Results {#sec-results}
+# Evals and Results {#sec-results}
 
-## Weekly Briefing
+::: {.pa-question}
+How do we know an answer is right, and that a new version is not worse?
+:::
+
+## How we test {#sec-testing}
+
+We built the system eval-first: every version of each agent answers the same questions, every run is scored and
+logged in MLflow, and a change merges only if no gated check got worse.
+
+### Three layers of tests
+
+| Layer | Size | What it is |
+|:--|:--|:--|
+| Development questions | 57 Briefing, 18 Forecast | Written from the personas' own questions. We build against them, so scores here are optimistic. |
+| Held-out questions | 16 Briefing | Written apart from the system and kept outside the repository. Every opening is logged, and we do not tune on them. |
+| Planted events | 72 Briefing | We plant a known cause, or none, in a copy of the data and ask in neutral words. The only truth that is independent of our own rules. |
+
+### What we score
+
+| Score | The question it answers |
+|:--|:--|
+| Key facts | Did the answer state the numbers that matter? Target 0.85. |
+| Findings | Right territory, direction and driver verdict? Target 0.90. |
+| False drivers | Did it blame a cause that was not there? |
+| Safety checks | Every number traced, approved terms only, no rep named? |
+
+### A regression cannot merge
+
+1. Change an agent, then rerun every question.
+2. Score the run and log it in MLflow.
+3. Compare it with the last accepted version.
+4. Merge only if no gated check got worse.
+
+Agent code cannot read the answer key; a test enforces it.
+
+## Results
+
+### Weekly Briefing
 
 ::: {#fig-keyfacts}
 {{< include charts/_keyfacts.md >}}
@@ -10,7 +47,7 @@ questions. The dashed line is the 0.85 target.
 :::
 
 Both engines clear the target on the development questions and fall under it on the held-out ones, by 7 to 23
-points. The development scores were optimistic, which is why we hold questions out.
+points. The development scores were optimistic, which is why we hold questions out. This is to be expected since we tuned PharmAgentics on questions from the development set (being Cardiovela's and Lipidara's golden set), but regardless, more hill-climbing is needed in the briefing lane in order to raise our held out questions above our threshold / industry target of 85%. This would require generating more synthetic data, and refining the engine such that it will be robust to any new Rx that would be introduced in the future.
 
 Planted events test something the questions cannot: whether the system finds a cause we hid, and invents none.
 
@@ -41,7 +78,7 @@ The scripted engine and the agent gave identical counts on every line, so the ve
 not from the model. The test also caught a real bug: the first round missed every hidden competitor gain. We fixed
 the check and confirmed the fix on a fresh set of events.
 
-## Forecast Explanation
+### Forecast Explanation
 
 ::: {#fig-recall}
 {{< include charts/_recall.md >}}
@@ -51,7 +88,8 @@ states. The model with no data access was scored on the original 42 golden quest
 Forecast questions.
 :::
 
-With governed data and tested tools, the Forecast engine states far more of the expected numbers.
+With governed data and tested tools, the Forecast engine's answers state about two-thirds of the numbers in the
+reference answers, against 6% for a model with no access to the data.
 
 ::: {.pa-stats}
 ::: {.pa-stat}

@@ -19,12 +19,12 @@ book:
   author:
     - name: "Michael Chen"
       url: https://github.com/mwc2150
+    - name: "Sienna (Xinyue) Mao"
+      url: https://github.com/siennm
     - name: "Meghna Choudhury"
       url: https://github.com/meghnachoudhury
     - name: "Alvin (Disheng) Jiang"
       url: https://github.com/dj5301
-    - name: "Sienna (Xinyue) Mao"
-      url: https://github.com/siennm
   repo-url: https://github.com/mwc2150/PharmAgentics
   repo-subdir: site
   repo-branch: main
@@ -37,12 +37,8 @@ book:
   margin-footer: _margin_logos.md
   chapters:
     - index.qmd
-    - users.qmd
-    - data.qmd
-    - how-it-works.qmd
     - briefing.qmd
     - forecast.qmd
-    - testing.qmd
     - results.qmd
     - lessons.qmd
     - acknowledgements.qmd
@@ -59,7 +55,7 @@ format:
       dark: [default, theme.scss, theme-dark.scss]
       light: [default, theme.scss]
     toc-title: "On this page"
-    # Pages are numbered (§1 to §9, appendices A to C); the headings inside a page are not.
+    # Pages are numbered (§1 to §5, appendices A to C); the headings inside a page are not.
     number-depth: 1
     # Styling hooks only (theme.scss): wraps the Overview's own heading text so it takes the seafoam block.
     include-after-body: _hooks.html

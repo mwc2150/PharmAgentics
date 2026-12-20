@@ -4,24 +4,59 @@
 What changed last week, where did it change, and why?
 :::
 
+Our objective for this use case is to automate the first-pass forensic investigation that a commercial analyst would
+typically perform every week, answering those three fundamental business questions.
+
 ## How a briefing is made
 
-1. **Screen.** Each territory's change is compared with its own normal range.
-2. **Plan.** Code proposes ranked stories, sorted by the absolute change in average weekly TRx against the baseline.
-   The analyst keeps, drops or reorders them before anything runs.
-3. **Investigate.** A data problem is ruled out first, then access, promotion, supply and the competitor, each tested
-   against control territories.
-4. **Write and verify.** A two-page memo that states every assumption, with every number traced to its query.
-5. **Sign off.** The Insights Manager signs it off before the Brand Director and the Marketer can see it.
+1. **Screen.** We begin by screening each territory's prescription performance against its own historical normal
+   range to identify material changes.
+2. **Plan.** The system then proposes a ranked investigation plan based on prescription-volume movements, which the
+   analyst can approve, remove or reorder.
+3. **Investigate.** Once approved, we investigate data-quality issues first, followed by four commercial drivers:
+   payer access, promotion, supply and competition. Where appropriate, we use control-territory comparisons to assess
+   whether the evidence supports each explanation.
+4. **Write and verify.** The findings are consolidated into a structured business memo containing verified numerical
+   claims, supporting evidence, analytical assumptions and explicit uncertainty.
+5. **Sign off.** Finally, the Commercial Analyst reviews and submits the briefing, and the Insights Manager signs it
+   off before it becomes available to the Brand Director and Marketer.
 
-![The Overview screen. Each territory's change in the chosen week sits against its own normal range; a filled dot
-marks a material change. Any figure opens the query behind it.](images/overview.png){#fig-overview
-fig-alt="The Overview screen for Lipidara, week of Sep 14, 2026: four headline figures, then one row per territory
-with a sparkline, a dot against the territory's normal range, its TRx and its change."}
+**The objective is not to replace the commercial analyst, but to reduce the manual investigative workload while
+preserving analytical transparency and human decision-making authority.**
+
+![The Overview from our final demo: Lipidara, week of Jun 1, 2026. Each territory's change sits against its own
+normal range; Mid-Atlantic (down 25.9%) and Great Lakes (up 26.0%) are the two material changes. Any figure opens the
+query behind it.](images/overview.png){#fig-overview fig-alt="The Overview screen for Lipidara, week of Jun 1, 2026:
+four headline figures (TRx 4,256, new patients 530, two territories with a material change, no data-health flags), then
+one row per territory with a sparkline, a dot against its normal range, its TRx and its change. Mid-Atlantic at -25.9%
+and Great Lakes at +26.0% are marked as material changes."}
 
 ## Three builds on the same tools
 
-We built three versions on the same analytical tools and checks, and compared them.
+We run the briefing two ways: a Scripted Engine and an Agent Team.
+
+The Scripted Engine is about what you'd expect from a deterministic baseline. It runs the same five checks on every
+story, then fills in a predefined template to draft the brief.
+
+Before the Agent Team, we also tried a Low-code Build, using a small open-source model. There, a built-in manager agent
+chose which checks to run. Scored against an answer key of the figures a good brief should include, it stated only
+about half as many as the Scripted Engine did at the time, so we moved on from it.
+
+That led to our Agent Team, which runs on Claude Haiku. We developed it on Microsoft's Magentic framework, where a
+manager directs a team of specialist agents and keeps track of their progress. Our Manager starts with a triaging call
+to keep, drop or reorder stories, and to pick which drivers to test first. Once the analyst approves, it directs which
+agent goes next: either the Data Forensics agent, which asks "Can we trust the data?", or the Driver Investigator
+agent, which asks "Why did the data show movement?"
+
+![A story in the plan, from our final demo. Code ranks Mid-Atlantic first; the Manager keeps it as story 1 and picks
+the order of the tests. The analyst can still move it, or untick Investigate, before anything
+runs.](images/plan.png){#fig-plan fig-alt="Story 1, code rank 1, Mid-Atlantic: BXC TRx averaged 478 a week against
+645 before, down 26 percent, while the other territories were up 8.6 percent. The Manager (agent) line reads: keeps it
+as story 1, tests in this order: data, supply, access, competitor, promotion. Below are the decision, population,
+granularity and time rows, with up and down arrows and an Investigate checkbox."}
+
+The agents get their data through our own MCP server, by making tool calls that run approved checks. The SQL behind
+those checks is already written, so the agents never write their own.
 
 | | Scripted engine | Low-code build | Agent team |
 |:--|:--|:--|:--|
@@ -31,9 +66,10 @@ We built three versions on the same analytical tools and checks, and compared th
 | Quality | Traceable numbers; the analytical baseline | About half the scripted engine's recall; some briefs stated no numbers | Key facts on par with the scripted engine on Cardiovela development questions |
 | Decision | **Kept:** fast, model-free briefings | **Dropped:** lower analytical performance | **Kept:** handles open-ended questions |
 
-The scripted engine gives fast briefings with no model. The agent team answers open-ended follow-up questions within
-the brief's brand, territory and weeks; a question outside that scope gets a new brief or an "insufficient data"
-answer, never a guess.
+At the very end, a Writer turns the findings into plain language, and the analyst can ask follow-up questions in their
+own words. That covers anything about that brief and the data behind it. If you ask about a territory or week the
+brief doesn't cover, it offers to run a new one. And if we don't have the data, like on copay changes, it's designed
+to say so instead of forcing a guess.
 
 ## Demo
 
@@ -42,10 +78,22 @@ answer, never a guess.
 -->
 
 In class we briefed Lipidara for the week of June 1, 2026. Mid-Atlantic stood out with a drop well outside its
-normal range. The brief showed the drop was local, since national volume was up, ruled out the tested drivers,
-including the competitor launch, and went to the Insights Manager for sign-off.
+normal range. The brief showed the drop was local (since national volume was up), ruled out the tested drivers
+(including the competitor launch), and marked Mid-Atlantic low confidence with no driver named rather than trying guess / infer a wrong answer. It
+then went to the Insights Manager for sign-off.
 
-![The top of a briefing in the analyst's view. Every figure with a dotted underline opens its query and the records
-behind it; the small number beside it is its evidence number.](images/briefing.png){#fig-brief
-fig-alt="The top of a Lipidara (BXC) briefing for Mountain, week of Sep 14, 2026: the Bottom line section with four
-figure tiles: national TRx, the change on the comparison weeks, basket share, and territories reportable."}
+![The brief from our final demo, in the analyst's view: Mid-Atlantic, week of Jun 1, 2026, signed off and visible
+to the Brand Director and the Marketer. Every figure with a dotted underline opens its query; the small number beside
+it is its evidence number. Underneath, the analyst can ask a follow-up in their own
+words.](images/briefing.png){#fig-brief fig-alt="The top of the Lipidara (BXC) agent-team brief for Mid-Atlantic,
+week of Jun 1, 2026, marked signed off and low confidence for Mid-Atlantic. The Bottom line section shows seven figure
+tiles: national TRx 4,256, new patients 493 a week, change on the comparison weeks 2.7%, projected national change
+2.2%, change in new patients 10%, basket share 31% and 7 territories reportable, then the opening summary, a 'Was
+this answer right?' prompt and the follow-up box."}
+
+## The true business value here...
+
+By our estimate, a first pass takes about three hours, which an analyst would otherwise do by hand every Monday.
+Now, with the agent, it takes about 30 minutes to review what our AI has put out, and that's a big difference in time saved.
+
+Imagine with a team of 20 analysts writing one brief a week each-- that frees up about 50 hours a week, or over 100 days in a year for deep work in another analysis vectors. While these are not official stats as measuring them is the first job of a pilot release ([§5](lessons.qmd)), you can imagine the potential for a multi-agentic platform like ours in an actual production-grade setting to free up time for large teams.
