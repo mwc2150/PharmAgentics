@@ -1,0 +1,27 @@
+# Synthetic data {#sec-data}
+
+We generated our own commercial data, so the true cause of every movement is known. That lets us check whether the
+agents find the right events for the right reasons, which real data could not tell us.
+
+| Dimension | Coverage |
+|:--|:--|
+| Time | 104 weeks, October 2024 to October 2026 |
+| Geography | 8 US territories |
+| Payers | 64 illustrative health plans across 4 payer channels |
+| Prescribers | 4 specialties |
+| Brands | Four fictional brands in one market: Cardiovela (the index brand) and Lipidara (a competitor), the two the app analyses; Vascriva, a background competitor that counts toward market share; and Metacora, a competitor that launches in March 2026 |
+| Metrics | Weekly TRx, NRx, NBRx (new patients) and market share |
+| Commercial data | Formulary status, promotion, inventory, holiday calendar, feed metadata and restatements |
+| Forecast | A locked four-week-ahead forecast, with actuals |
+| Structure | 14 tables |
+
+## Problems built in
+
+The data carries the faults real feeds have, so the agents must catch them before they explain anything:
+
+- duplicated and missing keys in data feeds;
+- provisional actuals, and historical restatements;
+- locked forecasts that leave out unplanned shocks, such as a competitor launch.
+
+The limit: a generator cannot reproduce how messy and overlapping real causes are, so our results are an upper
+bound on what the system would do with a real brand team ([§9](lessons.qmd)).

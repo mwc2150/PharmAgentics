@@ -1,0 +1,10 @@
+# Acknowledgements {#sec-acknowledgements .unnumbered}
+
+PharmAgentics was built by four of us. Michael Chen and Meghna Choudhury built the Weekly Briefing agent, and Alvin
+(Disheng) Jiang and Sienna (Xinyue) Mao built the Forecast Explanation agent. Meghna also built the synthetic data
+release.
+
+We thank our mentor, Dr. Fikreab S. Admasu, for guiding the project and for reviewing the app as a user would. We
+also thank Professor Andi Cupullari for curating the course that this project grew out of.
+
+The code is released under the [MIT License](https://github.com/mwc2150/PharmAgentics/blob/main/LICENSE).

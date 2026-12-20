@@ -1,0 +1,39 @@
+# Glossary {#sec-glossary}
+
+TRx
+: Total prescriptions filled in a week, new and refills.
+
+NRx
+: New prescriptions: the first fill of a prescription.
+
+NBRx (new patients)
+: New-to-brand prescriptions: patients starting the brand, whether new to therapy or switching. In our synthetic
+  data NBRx is a subset of NRx.
+
+Basket share
+: A brand's share of prescriptions within the four-brand basket, not of a real national market.
+
+Normal range
+: How much a territory's weekly change usually moves. A change past it, and apart from the other territories, is
+  material.
+
+Control territory
+: A territory without the event being tested, used to show what would have happened without it.
+
+Claim token
+: A placeholder such as `{c17}` that a model writes in place of a number; code fills it from a stored query.
+
+Governed view
+: A database view with one agreed definition per metric. Agent tools read data only through these views.
+
+MCP
+: Model Context Protocol: the standard the Briefing agents use to call the shared tools.
+
+Held-out question
+: A test question written apart from the system and never used to tune it.
+
+Planted event
+: A known cause, or none, written into a copy of the data to test whether the system finds it.
+
+Provisional actual
+: A week's actual that may still be restated; it is set aside before any comparison.

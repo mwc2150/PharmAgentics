@@ -1,0 +1,51 @@
+# Weekly Briefing {#sec-briefing}
+
+::: {.pa-question}
+What changed last week, where did it change, and why?
+:::
+
+## How a briefing is made
+
+1. **Screen.** Each territory's change is compared with its own normal range.
+2. **Plan.** Code proposes ranked stories, sorted by the absolute change in average weekly TRx against the baseline.
+   The analyst keeps, drops or reorders them before anything runs.
+3. **Investigate.** A data problem is ruled out first, then access, promotion, supply and the competitor, each tested
+   against control territories.
+4. **Write and verify.** A two-page memo that states every assumption, with every number traced to its query.
+5. **Sign off.** The Insights Manager signs it off before the Brand Director and the Marketer can see it.
+
+![The Overview screen. Each territory's change in the chosen week sits against its own normal range; a filled dot
+marks a material change. Any figure opens the query behind it.](images/overview.png){#fig-overview
+fig-alt="The Overview screen for Lipidara, week of Sep 14, 2026: four headline figures, then one row per territory
+with a sparkline, a dot against the territory's normal range, its TRx and its change."}
+
+## Three builds on the same tools
+
+We built three versions on the same analytical tools and checks, and compared them.
+
+| | Scripted engine | Low-code build | Agent team |
+|:--|:--|:--|:--|
+| How it works | Runs the checks in a fixed order and fills a template | Magentic-One's default manager directs a Data Forensics agent and a Driver Investigator | Our own manager: code-based triage, no repeated tool calls, two specialists per approved story, then a Writer |
+| Model | None | Qwen 3 4B, local | Claude Haiku |
+| Time per brief | Instant | About 112 seconds | About 70 to 95 seconds after plan approval |
+| Quality | Traceable numbers; the analytical baseline | About half the scripted engine's recall; some briefs stated no numbers | Key facts on par with the scripted engine on Cardiovela development questions |
+| Decision | **Kept:** fast, model-free briefings | **Dropped:** lower analytical performance | **Kept:** handles open-ended questions |
+
+The scripted engine gives fast briefings with no model. The agent team answers open-ended follow-up questions within
+the brief's brand, territory and weeks; a question outside that scope gets a new brief or an "insufficient data"
+answer, never a guess.
+
+## Demo
+
+<!-- Demo video: replace this comment with the link, e.g.
+[Watch the Weekly Briefing demo](https://...){.pa-btn2}
+-->
+
+In class we briefed Lipidara for the week of June 1, 2026. Mid-Atlantic stood out with a drop well outside its
+normal range. The brief showed the drop was local, since national volume was up, ruled out the tested drivers,
+including the competitor launch, and went to the Insights Manager for sign-off.
+
+![The top of a briefing in the analyst's view. Every figure with a dotted underline opens its query and the records
+behind it; the small number beside it is its evidence number.](images/briefing.png){#fig-brief
+fig-alt="The top of a Lipidara (BXC) briefing for Mountain, week of Sep 14, 2026: the Bottom line section with four
+figure tiles: national TRx, the change on the comparison weeks, basket share, and territories reportable."}

@@ -1,0 +1,27 @@
+/*-- scss:defaults --*/
+
+// Dark mode, the site's default: the app's dark tokens (frontend/figma-make/src/index.css, :root). Layered after
+// theme.scss in _quarto.yml, so these values win over its !default light ones.
+
+$pa-dark: true;
+
+$pa-paper: #0e0e10;
+$pa-sheet: #161619;
+$pa-rail: #000000;
+$pa-ink: #f3f3f3;
+$pa-muted: #a3a3ab;
+$pa-rule: #2e2e33;
+$pa-edge: #86868f;
+$pa-slab: #28282d;
+$pa-primary: #3ecfb2;
+$pa-primary-hover: #62dbc3;
+$pa-primary-deep: #1f7a68;
+$pa-primary-ink: #3ecfb2;
+$pa-on-primary: #0b0c10;
+$pa-primary-bg: #0f2622;
+$pa-mark-face: #3ecfb2;
+$pa-mark-edge: #00857c;
+$pa-mark-ink: #0b0c10;
+$pa-amber: #e3b47d;
+$pa-chart-context: #6e6e78;
+$pa-logo-word: #f3f3f3;

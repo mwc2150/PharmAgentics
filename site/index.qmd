@@ -1,0 +1,69 @@
+:::: {.pa-hero}
+::: {.pa-meta}
+Mentor: Dr. Fikreab S. Admasu (Associate Director, Merck)
+
+IEOR4573E Applied AI in Life Sciences, Columbia University, Fall 2026
+:::
+
+::: {.pa-actions}
+[Try the live app](https://pharmagentics-app-18389319270.us-central1.run.app){.pa-btn}
+[Code on GitHub](https://github.com/mwc2150/PharmAgentics){.pa-btn2}
+:::
+::::
+
+# Overview {#sec-overview}
+## Business context and our objectives
+
+Pharmaceutical brand teams routinely investigate two things: weekly changes in a brand's performance, and
+deviations from its forecast. The first pass of that investigation follows a repeatable analytical playbook, yet
+done by hand it takes hours every week. Language models could take on this repetitive work, but a standalone model
+lacks access to the brand's underlying context and risks making numerical claims that nothing supports.
+
+That's where PharmAgentics comes in. PharmAgentics is a multi-agent platform that automates this first pass across
+two use cases:
+
+- **Weekly Brand-Performance Briefing** ([§5](briefing.qmd)): Identifies what changed, where, and why.
+- **Forecast Explanation** ([§6](forecast.qmd)): Explains forecast deviations and quantifies the drivers behind them.
+
+We built it around three goals: numerical accuracy, evidence traceability and human oversight. In each use case, code does the analysis and supplies each number, with every figure tracing back to the SQL query that produced it. Language models then read the question, gather all findings, and word the answer, and a person signs off before anything reaches leadership-- ensuring that we have human-in-the-loop (HITL) guardrails present to account for the inaccuracies which will undoubtedly present themselves from agent outputs. Due to the nature of real-world prescription data, all tables used here are synthetically generated (§3), as migrating the platform onto licensed data would be costly and would need data-use agreements beyond the scope of a semester project.
+
+## The true value: time saved
+
+By our estimate of the briefing track alone, a first pass done by hand would take an analyst about three hours to complete. Reviewing a PharmAgentics draft in comparision takes ~30 minute.
+
+If you have a team of 20 analysts writing one brief a week each, that frees up about 50 hours a week, or over 100 days in a year for deep work in another analysis vectors. While these are not official stats as measuring them is the first job of a pilot release ([§9](lessons.qmd)), you can imagine the potential for a multi-agentic platform like ours in an actual production-grade setting.
+
+## Results at a glance
+
+::: {.pa-stats}
+::: {.pa-stat}
+[0.89 to 0.94]{.pa-stat-value}
+
+[Briefing key facts on development questions; target 0.85]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[0.71 to 0.82]{.pa-stat-value}
+
+[the same on held-out questions, written apart from the system]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[24 / 24]{.pa-stat-value}
+
+[medium or large planted causes named, and no false cause in 20 no-cause or trap cases]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[92.5%]{.pa-stat-value}
+
+[plain-words Forecast questions read right by the model, against 60% for rules]{.pa-stat-label}
+:::
+:::
+
+The platform does a decent job at discovering key facts on held out questions, despite the held-out and planted-event results ([§8](results.qmd)) falling short of our development scores. This is to be expected since we tuned PharmAgentics on questions from the development set (being Cardiovela's and Lipidara's golden set), but regardless, more hill-climbing is needed in the briefing lane in order to raise our held out questions above our threshold / industry target of 85%. This would require generating more synthetic data, and refining the engine such that it will be robust to any new Rx that would be introduced in the future. 
+
+As for the Forecast engine, it recovered every known driver in our probe tests (15 of 15, with no false driver), and its answers state about two-thirds of the numbers in the reference answers, against 6% for a model with no access to the data. The model's own contribution is reading the question (with governed data and tested tools serving it, of course). It read 92.5% of plain-words questions fully right, which is a level improvement against 60% for keyword rules.
+
+## Try it out for yourself
+
+You can check out our platform by just opening the [live app](https://pharmagentics-app-18389319270.us-central1.run.app) here and signing in as `uat-tester` with the
+password `CedarMangoKite47`. Click **View as** in the account menu (top right) to switch between the seven persona views.
+Note that the first sign-in can take up to 30 seconds while the sign-in service wakes up. Enjoy and please leave any feedback you may have for us for future development purpose!

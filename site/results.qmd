@@ -1,0 +1,75 @@
+# Results {#sec-results}
+
+## Weekly Briefing
+
+::: {#fig-keyfacts}
+{{< include charts/_keyfacts.md >}}
+
+Key facts stated correctly, by brand and engine. Filled dots: development questions; hollow dots: held-out
+questions. The dashed line is the 0.85 target.
+:::
+
+Both engines clear the target on the development questions and fall under it on the held-out ones, by 7 to 23
+points. The development scores were optimistic, which is why we hold questions out.
+
+Planted events test something the questions cannot: whether the system finds a cause we hid, and invents none.
+
+::: {.pa-stats}
+::: {.pa-stat}
+[24 / 24]{.pa-stat-value}
+
+[single causes, medium or large, named]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[8 / 8]{.pa-stat-value}
+
+[feed faults flagged as data problems]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[0]{.pa-stat-value}
+
+[false causes across 20 no-cause or trap cases]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[4 / 12]{.pa-stat-value}
+
+[two causes at once, both named: the hardest case]{.pa-stat-label}
+:::
+:::
+
+The scripted engine and the agent gave identical counts on every line, so the verdicts come from the shared checks,
+not from the model. The test also caught a real bug: the first round missed every hidden competitor gain. We fixed
+the check and confirmed the fix on a fresh set of events.
+
+## Forecast Explanation
+
+::: {#fig-recall}
+{{< include charts/_recall.md >}}
+
+Golden-number recall: the share of every number in the reference answer, not only the key facts, that the answer
+states. The model with no data access was scored on the original 42 golden questions, the others on the 18
+Forecast questions.
+:::
+
+With governed data and tested tools, the Forecast engine states far more of the expected numbers.
+
+::: {.pa-stats}
+::: {.pa-stat}
+[15 / 15]{.pa-stat-value}
+
+[probe tests passed: every known driver recovered, no false driver]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[1.00]{.pa-stat-value}
+
+[key facts, findings and required statements on the 18 development questions, with or without the model]{.pa-stat-label}
+:::
+::: {.pa-stat}
+[92.5%]{.pa-stat-value}
+
+[of 40 plain-words questions read fully right by the model, against 60% for keyword rules]{.pa-stat-label}
+:::
+:::
+
+The 1.00 is on development questions, and Forecast has no held-out test yet, so read it as an upper bound. The
+model's value here is in reading the question.

@@ -1,0 +1,71 @@
+project:
+  type: book
+  output-dir: _site
+  # Copied into _site as they are: the margin logo and the link-preview card (the fonts are copied by the theme).
+  resources:
+    - images/logos/*.png
+    - images/og-card.png
+
+book:
+  title: "PharmAgentics"
+  subtitle: "A multi-agent first-pass forensic analyst for pharmaceutical brand performance"
+  description: "A multi-agent first-pass forensic analyst for pharmaceutical brand performance. Columbia University, Fall 2026."
+  site-url: https://mwc2150.github.io/PharmAgentics/
+  image: images/og-card.png
+  open-graph: true
+  twitter-card: true
+  favicon: images/favicon.svg
+  # The team, by surname, each linked to their GitHub.
+  author:
+    - name: "Michael Chen"
+      url: https://github.com/mwc2150
+    - name: "Meghna Choudhury"
+      url: https://github.com/meghnachoudhury
+    - name: "Alvin (Disheng) Jiang"
+      url: https://github.com/dj5301
+    - name: "Sienna (Xinyue) Mao"
+      url: https://github.com/siennm
+  repo-url: https://github.com/mwc2150/PharmAgentics
+  repo-subdir: site
+  repo-branch: main
+  search: false
+  sidebar:
+    style: docked
+    logo: images/pa-mark.svg
+    logo-alt: ""
+  # Columbia's crown x Merck under each page's table of contents (theme.scss, "Margin logos").
+  margin-footer: _margin_logos.md
+  chapters:
+    - index.qmd
+    - users.qmd
+    - data.qmd
+    - how-it-works.qmd
+    - briefing.qmd
+    - forecast.qmd
+    - testing.qmd
+    - results.qmd
+    - lessons.qmd
+    - acknowledgements.qmd
+  appendices:
+    - drivers.qmd
+    - miss-split.qmd
+    - glossary.qmd
+
+format:
+  html:
+    # The web app's look (DESIGN.md at the repo root): theme.scss holds the light values, theme-dark.scss the dark
+    # ones. Dark is listed first, so it is the default, as in the app; the sidebar has the light/dark toggle.
+    theme:
+      dark: [default, theme.scss, theme-dark.scss]
+      light: [default, theme.scss]
+    toc-title: "On this page"
+    # Pages are numbered (§1 to §9, appendices A to C); the headings inside a page are not.
+    number-depth: 1
+    # Styling hooks only (theme.scss): wraps the Overview's own heading text so it takes the seafoam block.
+    include-after-body: _hooks.html
+    fig-cap-location: bottom
+    tbl-cap-location: bottom
+    link-external-newwindow: true
+
+crossref:
+  appendix-delim: ":"

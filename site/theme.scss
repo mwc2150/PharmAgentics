@@ -1,0 +1,1199 @@
+/*-- scss:defaults --*/
+
+// PharmAgentics site theme: the web app's "Positivus" look (DESIGN.md at the repo root; tokens in
+// frontend/figma-make/src/index.css). Space Grotesk for headings and figures, IBM Plex Sans for text, one seafoam
+// accent for links, focus, the current page and the block behind each chapter title. Solid panels on a hard offset
+// slab, no blur and no glow. This file holds the light values (!default); theme-dark.scss sets the dark ones, and
+// dark is the default (_quarto.yml lists it first).
+
+$pa-dark: false !default;
+
+$pa-paper: #f4f5f8 !default;
+$pa-sheet: #ffffff !default;
+$pa-rail: #ffffff !default;
+$pa-ink: #14161f !default;
+$pa-muted: #4d5368 !default;
+$pa-rule: #d5d9e4 !default;
+$pa-edge: #737a91 !default;
+$pa-slab: #cdd1de !default;
+$pa-primary: #00857c !default;
+$pa-primary-hover: #006d66 !default;
+$pa-primary-deep: #00564f !default;
+$pa-primary-ink: #007a72 !default;
+$pa-on-primary: #ffffff !default;
+$pa-primary-bg: #e0f3f0 !default;
+$pa-mark-face: #00857c !default;
+$pa-mark-edge: #3ecfb2 !default;
+$pa-mark-ink: #ffffff !default;
+$pa-amber: #8a5a00 !default;
+// Context bars in charts (the accent marks the one that matters); 2.6:1 on white, so every bar is also labelled.
+$pa-chart-context: #9aa1b4 !default;
+// Merck's wordmark: its own near-black in light mode, the page ink in dark mode.
+$pa-logo-word: #231f20 !default;
+
+$pa-display: "Space Grotesk", system-ui, sans-serif;
+$pa-sans: "IBM Plex Sans", system-ui, sans-serif;
+$pa-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+// Bootstrap and Quarto
+$primary: $pa-primary;
+$body-bg: $pa-paper;
+$body-color: $pa-ink;
+$link-color: $pa-primary-ink;
+$link-hover-color: $pa-primary-ink;
+$border-color: $pa-rule;
+$table-border-color: $pa-rule;
+$font-family-base: $pa-sans;
+$font-family-sans-serif: $pa-sans;
+$font-family-monospace: $pa-mono;
+$headings-font-family: $pa-display;
+$headings-font-weight: 700;
+$headings-color: $pa-ink;
+$font-size-base: 1rem;
+$line-height-base: 1.65;
+$code-bg: $pa-sheet;
+$code-color: $pa-ink;
+$sidebar-bg: $pa-rail;
+$sidebar-fg: $pa-ink;
+$sidebar-border: true;
+$toc-color: $pa-muted;
+$toc-active-border: $pa-primary;
+$toc-inactive-border: $pa-rule;
+$callout-color-note: $pa-primary;
+$grid-sidebar-width: 280px;
+$grid-body-width: 760px;
+$grid-margin-width: 230px;
+
+// Mermaid diagrams take the panel colours
+$mermaid-font-family: $pa-sans;
+$mermaid-bg-color: $pa-sheet;
+$mermaid-node-bg-color: $pa-paper;
+$mermaid-node-fg-color: $pa-ink;
+$mermaid-fg-color: $pa-ink;
+$mermaid-fg-color--lighter: $pa-muted;
+$mermaid-fg-color--lightest: $pa-rule;
+$mermaid-edge-color: $pa-edge;
+$mermaid-label-bg-color: $pa-sheet;
+$mermaid-label-fg-color: $pa-ink;
+
+/*-- scss:rules --*/
+
+// Self-hosted faces (SIL OFL 1.1, licences in site/fonts/), the same files as the app. Paths are relative to site/;
+// Quarto copies the files next to the compiled CSS (site_libs/bootstrap/fonts/).
+$pa-latin: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: swap;
+  src: url("fonts/ibm-plex-sans-latin.woff2") format("woff2");
+  unicode-range: $pa-latin;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin.woff2") format("woff2");
+  unicode-range: $pa-latin;
+}
+
+// ---- Tokens as custom properties (each theme file emits its own values; print redefines them) -----------------
+
+:root {
+  --pa-paper: #{$pa-paper};
+  --pa-sheet: #{$pa-sheet};
+  --pa-rail: #{$pa-rail};
+  --pa-ink: #{$pa-ink};
+  --pa-muted: #{$pa-muted};
+  --pa-rule: #{$pa-rule};
+  --pa-edge: #{$pa-edge};
+  --pa-slab: #{$pa-slab};
+  --pa-primary: #{$pa-primary};
+  --pa-primary-hover: #{$pa-primary-hover};
+  --pa-primary-deep: #{$pa-primary-deep};
+  --pa-primary-ink: #{$pa-primary-ink};
+  --pa-on-primary: #{$pa-on-primary};
+  --pa-primary-bg: #{$pa-primary-bg};
+  --pa-mark-face: #{$pa-mark-face};
+  --pa-mark-edge: #{$pa-mark-edge};
+  --pa-mark-ink: #{$pa-mark-ink};
+  --pa-amber: #{$pa-amber};
+  --pa-chart-context: #{$pa-chart-context};
+  --pa-logo-word: #{$pa-logo-word};
+  --pa-display: #{$pa-display};
+  --pa-sans: #{$pa-sans};
+  --pa-mono: #{$pa-mono};
+  // text keeps a reading measure (the app's brief prose: at most about 68 characters a line)
+  --pa-measure: 40rem;
+  accent-color: var(--pa-primary);
+  caret-color: var(--pa-primary-ink);
+  scrollbar-color: var(--pa-edge) transparent;
+}
+
+// ---- Page ----------------------------------------------------------------------------------------------------
+
+body {
+  background: var(--pa-paper);
+  color: var(--pa-ink);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--pa-primary);
+  color: var(--pa-on-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--pa-primary);
+  outline-offset: 2px;
+}
+
+main.content {
+  :is(p, ul, ol, dl, blockquote, h2, h3, h4):not(figure *, .pa-panel *, .pa-steps *, .pa-stats *, .callout *) {
+    max-width: var(--pa-measure);
+  }
+
+  li + li {
+    margin-top: 0.3rem;
+  }
+}
+
+a {
+  color: var(--pa-primary-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--pa-primary-ink) 55%, transparent);
+  transition: text-decoration-color 150ms ease-out;
+
+  &:hover {
+    color: var(--pa-primary-ink);
+    text-decoration-color: var(--pa-primary-ink);
+  }
+}
+
+main.content :not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--pa-rule);
+  border-radius: 6px;
+  background: var(--pa-sheet);
+  color: var(--pa-ink);
+}
+
+strong {
+  font-weight: 600;
+}
+
+// ---- Headings ------------------------------------------------------------------------------------------------
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--pa-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pa-ink);
+  text-wrap: balance;
+}
+
+main.content {
+  h2 {
+    font-size: 1.375rem;
+    line-height: 1.35;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  h3 {
+    font-size: 1.0625rem;
+    margin-top: 1.75rem;
+    margin-bottom: 0.4rem;
+  }
+}
+
+// ---- Chapter opener: "§3" in muted mono, then the title on the seafoam block (the app's memo section heading) ------
+
+#title-block-header {
+  margin-block-end: 1.75rem;
+}
+
+#title-block-header h1.title,
+main.content section.level1 > h1 {
+  font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem);
+  line-height: 1.3;
+  margin: 0;
+  border: 0;
+}
+
+main.content section.level1 > h1 {
+  margin-bottom: 1.5rem;
+}
+
+#title-block-header h1.title .quarto-section-identifier,
+main.content section.level1 > h1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 0.6rem;
+}
+
+#title-block-header h1.title .chapter-number,
+main.content section.level1 > h1 > .header-section-number {
+  font-family: var(--pa-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--pa-muted);
+  font-variant-numeric: tabular-nums;
+
+  &::before {
+    content: "§";
+  }
+}
+
+#title-block-header h1.title .chapter-title,
+main.content section.level1 > h1 > .pa-h1-text,
+#title-block-header h1.title:not(:has(.chapter-number)):not(:has(+ .subtitle)) {
+  background: var(--pa-mark-face);
+  color: var(--pa-mark-ink);
+  box-shadow: 3px 4px 0 var(--pa-mark-edge);
+  padding: 0.02em 0.4em 0.08em;
+  border-radius: 0.5rem;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+#title-block-header h1.title:not(:has(.chapter-number)):not(:has(+ .subtitle)) {
+  display: inline-block;
+}
+
+// The book's description is for link previews only
+#title-block-header .description {
+  display: none;
+}
+
+// The appendix pages repeat the sidebar's group in a breadcrumb over the title; the sidebar already shows it
+@media (min-width: 992px) {
+  #title-block-header .quarto-page-breadcrumbs {
+    display: none;
+  }
+}
+
+// The book's own title on the first page (with the subtitle and the team) is a plain running title in the ink:
+// the seafoam block belongs to the chapter below it. The hero (mentor, course, buttons) closes it with a rule.
+#title-block-header:has(.subtitle) {
+  margin-block-end: 1.25rem;
+
+  h1.title {
+    font-size: clamp(2.25rem, 1.7rem + 2vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-family: var(--pa-sans);
+    font-weight: 400;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--pa-muted);
+    margin-top: 0.6rem;
+    max-width: 36rem;
+  }
+}
+
+#title-block-header .quarto-title-meta {
+  font-size: 0.875rem;
+  color: var(--pa-muted);
+  margin: 0;
+
+  &:has(.quarto-title-meta-contents) {
+    margin-top: 1.25rem;
+  }
+
+  > div {
+    grid-column: 1 / -1;
+  }
+
+  .quarto-title-meta-heading {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pa-muted);
+    margin: 0 0 0.5rem;
+  }
+
+  .quarto-title-meta-contents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
+  }
+
+  .quarto-title-meta-contents p {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .quarto-title-meta-contents a {
+    color: var(--pa-ink);
+    text-decoration: none;
+
+    &::after {
+      content: "\f3ed"; // bootstrap-icons github
+      font-family: "bootstrap-icons";
+      font-size: 0.8em;
+      margin-left: 0.35em;
+      color: var(--pa-muted);
+    }
+
+    &:hover,
+    &:hover::after {
+      color: var(--pa-primary-ink);
+    }
+  }
+}
+
+// The first page's hero, under the team: mentor and course, then the two buttons, closed by a rule
+.pa-hero {
+  padding-bottom: 2rem;
+  margin-bottom: 2.75rem;
+  border-bottom: 1px solid var(--pa-rule);
+
+  .pa-meta {
+    font-size: 0.875rem;
+    color: var(--pa-muted);
+    margin-bottom: 1.5rem;
+
+    p {
+      margin: 0 0 0.15rem;
+    }
+  }
+
+  .pa-actions {
+    margin: 0;
+  }
+}
+
+// The business question each use case answers, set as a lead line
+.pa-question {
+  font-family: var(--pa-display);
+  font-weight: 500;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--pa-ink);
+  margin: 0 0 1.75rem;
+
+  p {
+    margin: 0;
+    max-width: 36rem !important;
+  }
+}
+
+// ---- Panels: one flat sheet on a hard offset slab (no blur, no glow) -------------------------------------------
+
+.pa-panel,
+main.content .quarto-figure > figure,
+main.content div.quarto-float,
+main.content figure.quarto-float,
+.cell-output-display .mermaid-js,
+.pa-stats {
+  background: var(--pa-sheet);
+  border: 1px solid var(--pa-rule);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--pa-slab);
+}
+
+main.content .quarto-figure,
+main.content div.quarto-float,
+main.content figure.quarto-float {
+  margin-block: 1.75rem 2.25rem;
+}
+
+main.content .quarto-figure > figure,
+main.content figure.quarto-float {
+  padding: 1.1rem 1.25rem 0.9rem;
+  margin: 0;
+}
+
+main.content figure img {
+  border-radius: 12px;
+  border: 1px solid var(--pa-rule);
+}
+
+figure figcaption,
+.quarto-float-caption,
+main.content table > caption {
+  text-align: left !important;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--pa-muted);
+  margin-top: 0.75rem;
+}
+
+// a table float is as wide as the column; its table keeps its own rules
+main.content figure.quarto-float-tbl {
+  padding: 0.5rem 1.25rem 0.9rem;
+}
+
+// ---- Tables: Plex Sans, tabular figures, hairline rules, no zebra ---------------------------------------------
+
+main.content table.table {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--pa-ink);
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: transparent;
+  --bs-table-accent-bg: transparent;
+  --bs-table-color: var(--pa-ink);
+  --bs-table-striped-color: var(--pa-ink);
+  border-top: 0;
+  margin-bottom: 0;
+
+  col {
+    width: auto !important;
+  }
+
+  > :not(caption) > * > * {
+    padding: 0.55rem 0.6rem;
+    border-bottom: 1px solid var(--pa-rule);
+    box-shadow: none;
+    background: transparent;
+    vertical-align: top;
+  }
+
+  > tbody > tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  thead th {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--pa-muted);
+    vertical-align: bottom;
+    border-bottom: 1px solid var(--pa-edge);
+  }
+
+  th[scope="row"],
+  td:first-child {
+    font-weight: 600;
+  }
+}
+
+// A plain table (no caption) sits in its own panel
+main.content > section > table.table,
+main.content > table.table,
+main.content section > table.table {
+  background: var(--pa-sheet);
+  border: 1px solid var(--pa-rule);
+  border-radius: 22px;
+  box-shadow: 0 5px 0 var(--pa-slab);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  margin-block: 1.25rem 1.75rem;
+
+  > :not(caption) > * > :first-child {
+    padding-left: 1.1rem;
+  }
+
+  > :not(caption) > * > :last-child {
+    padding-right: 1.1rem;
+  }
+
+  thead th {
+    padding-top: 0.9rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  main.content table.table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+// ---- Stat bar: up to four figures in one panel, divided by rules (the app's dashboard opener) -----------------
+
+.pa-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  margin: 1.5rem 0 2rem;
+  overflow: hidden;
+
+  > .pa-stat {
+    padding: 1rem 1.1rem 1.05rem;
+    border-left: 1px solid var(--pa-rule);
+    margin-left: -1px;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .pa-stat-value {
+    font-family: var(--pa-display);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--pa-ink);
+    white-space: nowrap;
+  }
+
+  .pa-stat-label {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--pa-muted);
+    margin-top: 0.35rem;
+  }
+}
+
+// ---- Buttons: the primary (seafoam, one per page) and the secondary (outlined), each on its hard slab ----------
+
+.pa-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+
+  p {
+    display: contents;
+  }
+}
+
+a.pa-btn,
+a.pa-btn2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-decoration: none;
+  padding: 0.6rem 1.25rem;
+  border-radius: 14px;
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out;
+}
+
+a.pa-btn {
+  background: var(--pa-primary);
+  color: var(--pa-on-primary);
+  font-weight: 600;
+  box-shadow: 0 4px 0 var(--pa-primary-deep);
+
+  &:hover {
+    background: var(--pa-primary-hover);
+    color: var(--pa-on-primary);
+  }
+
+  &:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--pa-primary-deep);
+  }
+}
+
+a.pa-btn2 {
+  background: transparent;
+  color: var(--pa-ink);
+  font-weight: 500;
+  border: 1px solid var(--pa-edge);
+  box-shadow: 0 3px 0 var(--pa-slab);
+
+  &:hover {
+    background: var(--pa-paper);
+    color: var(--pa-ink);
+  }
+
+  &:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--pa-slab);
+  }
+}
+
+// ---- Three steps side by side (claim tokens) ------------------------------------------------------------------
+
+.pa-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+
+  > div {
+    background: var(--pa-sheet);
+    border: 1px solid var(--pa-rule);
+    border-radius: 14px;
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9375rem;
+  }
+
+  .pa-step-name,
+  .pa-step-example,
+  .pa-step-note {
+    display: block;
+  }
+
+  .pa-step-name {
+    font-family: var(--pa-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    margin-bottom: 0.5rem;
+
+    .pa-step-no {
+      font-family: var(--pa-mono);
+      font-weight: 500;
+      font-size: 0.8125rem;
+      color: var(--pa-muted);
+      margin-right: 0.4rem;
+    }
+  }
+
+  .pa-step-example {
+    font-size: 0.9375rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 8px;
+    background: var(--pa-paper);
+    border: 1px solid var(--pa-rule);
+    margin-bottom: 0.55rem;
+
+    code {
+      border: 0 !important;
+      padding: 0 !important;
+      background: none !important;
+      color: var(--pa-primary-ink) !important;
+      font-size: 0.9em !important;
+    }
+  }
+
+  .pa-step-note {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--pa-muted);
+  }
+}
+
+// ---- Actor tags: an outlined word (Code, Model, Person), never a filled pill -----------------------------------
+
+.pa-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--pa-edge);
+  border-radius: 6px;
+  color: var(--pa-ink);
+}
+
+.pa-tag-person {
+  border-color: var(--pa-primary);
+}
+
+// ---- Notices (callouts): a full hairline border, a toned title, plain text; no tinted fill, no side bar ----------
+
+div.callout {
+  border: 1px solid var(--pa-rule) !important;
+  border-left-width: 1px !important;
+  border-radius: 14px;
+  background: var(--pa-sheet);
+  box-shadow: none;
+  margin: 1.5rem 0;
+
+  .callout-header {
+    background: transparent !important;
+    border: 0;
+  }
+
+  .callout-title-container {
+    font-family: var(--pa-display);
+    font-weight: 700;
+    color: var(--pa-ink);
+  }
+
+  .callout-icon::before {
+    filter: none;
+  }
+
+  .callout-body-container {
+    color: var(--pa-ink);
+  }
+}
+
+// ---- Charts (inline SVG from scripts/make_charts.py); colours come from the tokens --------------------------------
+
+.pa-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+
+  text {
+    font-family: var(--pa-sans);
+    font-size: 12px;
+    fill: var(--pa-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pa-cat {
+    fill: var(--pa-ink);
+    font-size: 12.5px;
+  }
+
+  .pa-val {
+    fill: var(--pa-ink);
+    font-weight: 600;
+  }
+
+  .pa-grid {
+    stroke: var(--pa-rule);
+    stroke-width: 1;
+  }
+
+  .pa-connector {
+    stroke: var(--pa-edge);
+    stroke-width: 1;
+  }
+
+  .pa-link {
+    stroke: var(--pa-rule);
+    stroke-width: 2;
+  }
+
+  .pa-target {
+    stroke: var(--pa-muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 4;
+  }
+
+  .pa-accent {
+    fill: var(--pa-primary);
+  }
+
+  .pa-context {
+    fill: var(--pa-chart-context);
+  }
+
+  .pa-hollow {
+    fill: none;
+    stroke: var(--pa-muted);
+    stroke-width: 1.5;
+  }
+
+  .pa-dot-dev {
+    fill: var(--pa-primary);
+    stroke: var(--pa-sheet);
+    stroke-width: 2;
+  }
+
+  .pa-dot-held {
+    fill: var(--pa-sheet);
+    stroke: var(--pa-primary);
+    stroke-width: 2;
+  }
+
+  .pa-mark {
+    transition: opacity 150ms ease-out;
+  }
+
+  .pa-mark:hover {
+    opacity: 0.8;
+  }
+}
+
+// ---- The platform flow (how-it-works.qmd): boxes in a row with arrows; a column of two where the lanes split ----
+
+.pa-flow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
+  column-gap: 1.35rem;
+  list-style: none;
+  padding: 0.25rem 0;
+  margin: 0;
+
+  > li {
+    position: relative;
+    margin: 0 !important;
+  }
+
+  > li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -0.675rem;
+    transform: translate(50%, -50%);
+    font-size: 0.9375rem;
+    color: var(--pa-muted);
+  }
+
+  .pa-flow-box {
+    background: var(--pa-paper);
+    border: 1px solid var(--pa-rule);
+    border-radius: 14px;
+    padding: 0.6rem 0.65rem 0.65rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--pa-muted);
+
+    strong {
+      display: block;
+      font-family: var(--pa-display);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      letter-spacing: -0.01em;
+      color: var(--pa-ink);
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  .pa-flow-split {
+    display: grid;
+    gap: 0.65rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pa-flow {
+    grid-template-columns: 1fr;
+    row-gap: 1.6rem;
+
+    > li:not(:last-child)::after {
+      content: "↓";
+      top: auto;
+      bottom: -0.8rem;
+      right: 50%;
+      transform: translate(50%, 50%);
+    }
+  }
+}
+
+// ---- Sidebar: the app's rail (black in dark, white in light), the current page on a seafoam-tinted row ----------
+
+#quarto-sidebar {
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: nowrap;
+  }
+
+  .sidebar-logo-link {
+    flex: none;
+  }
+
+  // Quarto writes one logo per colour scheme and hides the other; only the size is set here.
+  .sidebar-logo {
+    width: 32px;
+    height: 32px;
+    max-width: none;
+    padding: 0 !important;
+  }
+
+  .sidebar-title {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 !important;
+  }
+
+  .sidebar-title,
+  .sidebar-title a {
+    font-family: var(--pa-display);
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    color: var(--pa-ink);
+  }
+
+  .sidebar-tools-main {
+    display: flex;
+    align-items: center;
+    gap: 0.1rem;
+    margin: 0 0 0 auto;
+  }
+
+  .sidebar-tools-main a,
+  .quarto-color-scheme-toggle {
+    text-decoration: none;
+    color: var(--pa-muted);
+    padding-inline: 0.2rem !important;
+
+    &:hover {
+      color: var(--pa-primary-ink);
+    }
+  }
+
+  .sidebar-menu-container {
+    margin-top: 1rem;
+  }
+
+  a.sidebar-link {
+    display: block;
+    width: 100%;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--pa-muted);
+    text-decoration: none;
+    padding: 0.5rem 0.65rem;
+    border-radius: 14px;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+
+    .menu-text {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .chapter-number {
+      flex: none;
+      min-width: 1.4em;
+      font-family: var(--pa-mono);
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &:hover {
+      background: var(--pa-paper);
+      color: var(--pa-ink);
+    }
+
+    &.active {
+      background: var(--pa-primary-bg);
+      color: var(--pa-ink);
+      font-weight: 600;
+
+      .chapter-number {
+        color: var(--pa-primary-ink);
+      }
+    }
+  }
+
+  // "Appendices": a group label
+  .sidebar-item-section > .sidebar-item-container {
+    margin-top: 0.9rem;
+  }
+
+  .sidebar-item-section > .sidebar-item-container a.sidebar-link {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--pa-muted);
+    background: none;
+  }
+
+  .sidebar-item-toggle {
+    color: var(--pa-muted);
+  }
+}
+
+#quarto-sidebar.sidebar {
+  border-right: 1px solid var(--pa-rule);
+}
+
+// Narrow-screen header bar (breadcrumbs, menu toggle)
+#quarto-header .quarto-secondary-nav {
+  background: var(--pa-rail);
+  border-bottom: 1px solid var(--pa-rule);
+}
+
+// ---- On this page (right margin) and prev/next ----------------------------------------------------------------
+
+#toc-title {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pa-muted);
+}
+
+#TOC,
+#quarto-margin-sidebar {
+  a {
+    text-decoration: none;
+    color: var(--pa-muted);
+
+    &:hover {
+      color: var(--pa-ink);
+    }
+  }
+
+  .nav-link.active,
+  a.active {
+    color: var(--pa-ink);
+    border-left-color: var(--pa-primary) !important;
+  }
+}
+
+.page-navigation {
+  border-top: 1px solid var(--pa-rule);
+  padding-top: 1rem;
+  margin-top: 3rem;
+
+  a.pagination-link {
+    text-decoration: none;
+    color: var(--pa-ink);
+
+    .chapter-number {
+      font-family: var(--pa-mono);
+      color: var(--pa-muted);
+      font-size: 0.875em;
+    }
+
+    &:hover .chapter-title {
+      color: var(--pa-primary-ink);
+    }
+  }
+}
+
+// ---- Margin logos: Columbia's crown x Merck under the table of contents (book: margin-footer) ----------------------
+
+.pa-logos {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 2rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--pa-rule);
+
+  .pa-logo-columbia {
+    flex: none;
+    width: 1.5rem;
+    height: auto;
+    @if $pa-dark {
+      filter: brightness(0) invert(0.95);
+    }
+  }
+
+  .pa-logos-x {
+    font-size: 0.8125rem;
+    line-height: 1;
+    color: var(--pa-muted);
+  }
+
+  .pa-logo-merck {
+    display: block;
+    height: 1.5rem;
+    width: auto;
+  }
+
+  .pa-logo-merck-mark {
+    height: 1.6rem;
+  }
+
+  .pa-merck-word {
+    fill: var(--pa-logo-word);
+  }
+
+  .pa-merck-mark {
+    fill: #007a73;
+  }
+
+  .pa-logo-merck-mono .pa-merck-mark {
+    fill: var(--pa-logo-word);
+  }
+}
+
+// ---- Motion: none when the reader asks for less -----------------------------------------------------------------
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+
+  a.pa-btn:active,
+  a.pa-btn2:active {
+    transform: none;
+  }
+}
+
+// ---- Print: a plain light page, whichever theme is on screen -----------------------------------------------------
+
+@media print {
+  :root {
+    --pa-paper: #ffffff;
+    --pa-sheet: #ffffff;
+    --pa-ink: #14161f;
+    --pa-muted: #4d5368;
+    --pa-rule: #d5d9e4;
+    --pa-edge: #737a91;
+    --pa-slab: transparent;
+    --pa-primary: #00857c;
+    --pa-primary-ink: #007a72;
+    --pa-chart-context: #9aa1b4;
+    --pa-logo-word: #231f20;
+    --bs-body-bg: #ffffff;
+    --bs-body-color: #14161f;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #14161f !important;
+  }
+
+  #quarto-sidebar,
+  #quarto-margin-sidebar,
+  #quarto-header,
+  .page-navigation,
+  .pa-actions {
+    display: none !important;
+  }
+
+  #title-block-header h1.title .chapter-title,
+  main.content section.level1 > h1 > .pa-h1-text {
+    background: none;
+    box-shadow: none;
+    color: #14161f;
+    padding: 0;
+  }
+
+  .pa-logos .pa-logo-columbia {
+    filter: none;
+  }
+
+  .pa-panel,
+  .pa-stats,
+  main.content figure,
+  main.content table.table {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  a {
+    color: #14161f;
+  }
+}
+
+@media (forced-colors: active) {
+  #title-block-header h1.title .chapter-title {
+    background: transparent;
+    color: CanvasText;
+    border-bottom: 3px solid Highlight;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}

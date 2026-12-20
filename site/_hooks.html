@@ -1,0 +1,15 @@
+<script>
+// Styling hook for theme.scss; changes no words. The first page's chapter heading is a plain <h1> with its number
+// and a bare text node (Quarto's book title block sits above it), so its text is wrapped in a span that takes the
+// seafoam block, as every other chapter title does.
+document.querySelectorAll("main.content section.level1 > h1").forEach(function (h1) {
+  Array.prototype.slice.call(h1.childNodes).forEach(function (node) {
+    if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()) {
+      var span = document.createElement("span");
+      span.className = "pa-h1-text";
+      span.textContent = node.nodeValue.trim();
+      h1.replaceChild(span, node);
+    }
+  });
+});
+</script>
