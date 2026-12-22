@@ -22,8 +22,8 @@ lacks access to the brand's underlying context and risks making numerical claims
 That's where PharmAgentics comes in. PharmAgentics is a multi-agent platform that automates this first pass across
 two use cases:
 
-- **Weekly Brand-Performance Briefing** ([§2](briefing.qmd)): Identifies what changed, where, and why.
-- **Forecast Explanation** ([§3](forecast.qmd)): Explains forecast deviations and quantifies the drivers behind them.
+- **Weekly Brand-Performance Briefing** ([§2](weekly-briefing.qmd)): Identifies what changed, where, and why.
+- **Forecast Explanation** ([§3](forecast-explanation.qmd)): Explains forecast deviations and quantifies the drivers behind them.
 
 ## How it works
 We built our platform around three goals: numerical accuracy, evidence traceability and human oversight. Both use cases operate on a shared foundation of 14 synthetic data tables. We use DuckDB to create governed views, ensuring that both agents follow consistent definitions when calculating business metrics, and these views feed into our shared analytical tools. The Weekly Briefing agents access those tools through MCP (Model Context Protocol), while Forecast Explanation uses a rules-based investigation engine; both then pass through verification to the people who review them. 
@@ -46,7 +46,7 @@ We built our platform around three goals: numerical accuracy, evidence traceabil
 The shared platform, left to right.
 :::
 
-One of our most important architectural decisions was to separate numerical computation from language generation, to prevent unsupported numerical claims. In each use case, code does the analysis and supplies each number, with every figure tracing back to the SQL query that produced it. 
+One of our most important architectural decisions was to separate numerical computation from language generation, to prevent unsupported numerical claims. In each use case, code does the analysis and supplies each number.
 
 :::: {.pa-steps}
 ::: {}
@@ -72,18 +72,15 @@ One of our most important architectural decisions was to separate numerical comp
 :::
 ::::
 
-Language models then read the question, gather all findings, and word the answer. Instead of generating a percentage directly, the model references a claim token, such as `{c17}`; our code replaces the token with the computed value (18%) and links it to its underlying SQL query, and the verifier then checks for unsupported numerical claims before the draft moves on to review. Lastly, a person signs off on the generated brief/explanation before anything reaches leadership-- ensuring that we have human-in-the-loop (HITL) guardrails present to account for the inaccuracies which will undoubtedly present themselves from agent outputs. 
-
-Due to the nature of real-world prescription data, all tables used here are synthetically generated ([below](#sec-data)), as migrating the platform onto licensed data would be costly and would need data-use agreements beyond the scope of a semester project.
+Language models then read the question, gather all findings, and word the answer. Instead of generating a percentage directly, the model references a claim token, such as `{c17}`; our code replaces the token with the computed value (18%) and links it to its underlying SQL query, and the verifier then checks for unsupported numerical claims before the draft moves on to review. Lastly, a person signs off on the generated brief/explanation before anything reaches leadership-- ensuring that we have human-in-the-loop (HITL) guardrails to account for the inaccuracies which will undoubtedly present themselves from agent outputs. 
 
 ## Users and requirements {#sec-users}
 
-Following from eval-driven development approaches, we started from first principles by catering to the people who would actually use PharmAgentics: the internal pharma team. Under
+We started by catering to the people who would actually use PharmAgentics: the internal pharma team. Under
 the guidance of our mentor Fab, we wrote seven personas, four for the briefing lane and three for the forecast lane.
-These aren't arbitrary roles. Each one is a role in the app with its own view (the seven views under **View as** in
-the live app), and for each one we wrote at least six questions it needs answered. Those 42 questions became our
-first golden set ([§4](results.qmd#sec-testing)). The Commercial Analyst runs both use cases, while everyone else
-reviews or reads what the analyst sends.
+These aren't arbitrary roles. Each one is a role in the app with its own view (see under **View as** in
+the live app), and their questions became our golden set ([§4](evals-and-results.qmd#sec-testing)). The Commercial
+Analyst runs both use cases, while everyone else reviews or reads what the analyst sends.
 
 | Use case | Persona | Role |
 |:--|:--|:--|
@@ -106,6 +103,8 @@ governance: it uses approved terminology and never identifies an individual sale
 
 ## Synthetic data {#sec-data}
 
+Due to the nature of real-world prescription data, all tables used here are synthetically generated, as migrating the
+platform onto licensed data would be costly and would need data-use agreements beyond the scope of a semester project.
 Meghna generated our commercial data, and her efforts actually ended up working in our favour since that lets us check whether the
 agents find the right events for the right reasons, which real data could not tell us.
 
@@ -123,11 +122,10 @@ agents find the right events for the right reasons, which real data could not te
 
 ### Problems built in
 
-The data carries the faults real feeds have, so the agents must catch them before they explain anything. This can be anything from duplicated and missing keys in data feeds; provisional actuals, and historical restatements; or locked forecasts that leave out unplanned shocks, such as a competitor launch. What the generator can't build in yet is how messy real causes are, with several overlapping at once, so our results are an upper
-bound on what the system would do with a real brand team ([§5](lessons.qmd)).
+The data carries the faults real feeds have, so the agents must catch them before they explain anything. This can be anything from duplicated and missing keys in data feeds, provisional actuals and historical restatements, or locked forecasts that leave out unplanned shocks like competitor launch effects.
 
 ## Try it out for yourself
 
-You can check out our platform by just opening the [live app](https://pharmagentics-app-18389319270.us-central1.run.app) here and signing in as `uat-tester` with the
+You can test out our platform by opening the [live app](https://pharmagentics-app-18389319270.us-central1.run.app) here and signing in as `uat-tester` with the
 password `CedarMangoKite47`. Click **View as** in the account menu (top right) to switch between the seven persona views.
 Note that the first sign-in can take up to 30 seconds while the sign-in service wakes up. Enjoy and please leave any feedback you may have for us for future development purpose!

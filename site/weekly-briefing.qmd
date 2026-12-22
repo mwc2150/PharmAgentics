@@ -1,28 +1,33 @@
+---
+# The page's old address (before 2026-12-22) redirects here.
+aliases:
+  - briefing.html
+---
+
 # Weekly Briefing {#sec-briefing}
 
 ::: {.pa-question}
 What changed last week, where did it change, and why?
 :::
 
-Our objective for this use case is to automate the first-pass forensic investigation that a commercial analyst would
-typically perform every week, answering those three fundamental business questions.
+We attempt to answer those three fundamental business questions above by automating the first-pass forensic investigation that a commercial analyst would typically perform every week. The objective here is not to replace the commercial analyst, but rather to reduce the manual investigative workload while also
+preserving analytical transparency and human decision-making authority.
 
 ## How a briefing is made
 
-1. **Screen.** We begin by screening each territory's prescription performance against its own historical normal
-   range to identify material changes.
-2. **Plan.** The system then proposes a ranked investigation plan based on prescription-volume movements, which the
-   analyst can approve, remove or reorder.
-3. **Investigate.** Once approved, we investigate data-quality issues first, followed by four commercial drivers:
+1. Screen: We begin by screening each territory's prescription performance against its own historical normal
+   range to identify material changes. 
+   - A change against the four weeks before counts as material only if it passes
+   two tests. It must be larger than the territory's normal weekly swings: at least 10%, or 2.5 standard deviations of those swings over its last 60 regular weeks, whichever is larger. And it must differ from the other territories' combined change by at least 8 percentage points, so a nationwide move isn't read as a local one.
+2. Plan: The system then proposes an investigation plan ranked by the size of each territory's change in average weekly TRx against the comparison weeks, which the
+   analyst can approve, remove or reorder. 
+3. Investigate: Once approved, we investigate data-quality issues first, followed by four commercial drivers:
    payer access, promotion, supply and competition. Where appropriate, we use control-territory comparisons to assess
    whether the evidence supports each explanation.
-4. **Write and verify.** The findings are consolidated into a structured business memo containing verified numerical
+4. Write and verify: The findings are consolidated into a structured business memo containing verified numerical
    claims, supporting evidence, analytical assumptions and explicit uncertainty.
-5. **Sign off.** Finally, the Commercial Analyst reviews and submits the briefing, and the Insights Manager signs it
+5. Sign off: Finally, the Commercial Analyst reviews and submits the briefing, and the Insights Manager signs it
    off before it becomes available to the Brand Director and Marketer.
-
-**The objective is not to replace the commercial analyst, but to reduce the manual investigative workload while
-preserving analytical transparency and human decision-making authority.**
 
 ![The Overview from our final demo: Lipidara, week of Jun 1, 2026. Each territory's change sits against its own
 normal range; Mid-Atlantic (down 25.9%) and Great Lakes (up 26.0%) are the two material changes. Any figure opens the
@@ -33,20 +38,18 @@ and Great Lakes at +26.0% are marked as material changes."}
 
 ## Three builds on the same tools
 
-We run the briefing two ways: a Scripted Engine and an Agent Team.
+Currently, our briefing use case supports two builds: a Scripted Engine and an Agent Team. The Scripted Engine is just about what you'd expect from a deterministic baseline. It runs the same five checks on every
+story, and then fills in a predefined template to draft the brief. Plain and simple.
 
-The Scripted Engine is about what you'd expect from a deterministic baseline. It runs the same five checks on every
-story, then fills in a predefined template to draft the brief.
+Before the Agent Team, we also tried a Low-code Build, using a small open-source, local model (Qwen 3 4B). There, a built-in manager agent
+chose which checks to run. When scored against an answer key of the figures a good brief should include, the Low-code team stated only
+about half as many as the Scripted Engine did at the time, so we moved on from it to iterate on our Agent Team, which runs on Claude Haiku.
 
-Before the Agent Team, we also tried a Low-code Build, using a small open-source model. There, a built-in manager agent
-chose which checks to run. Scored against an answer key of the figures a good brief should include, it stated only
-about half as many as the Scripted Engine did at the time, so we moved on from it.
-
-That led to our Agent Team, which runs on Claude Haiku. We developed it on Microsoft's Magentic framework, where a
+We developed the Agent Team on Microsoft's Magentic framework, where a
 manager directs a team of specialist agents and keeps track of their progress. Our Manager starts with a triaging call
 to keep, drop or reorder stories, and to pick which drivers to test first. Once the analyst approves, it directs which
 agent goes next: either the Data Forensics agent, which asks "Can we trust the data?", or the Driver Investigator
-agent, which asks "Why did the data show movement?"
+agent, which asks "Why did the data show movement?".
 
 ![A story in the plan, from our final demo. Code ranks Mid-Atlantic first; the Manager keeps it as story 1 and picks
 the order of the tests. The analyst can still move it, or untick Investigate, before anything
@@ -56,20 +59,8 @@ as story 1, tests in this order: data, supply, access, competitor, promotion. Be
 granularity and time rows, with up and down arrows and an Investigate checkbox."}
 
 The agents get their data through our own MCP server, by making tool calls that run approved checks. The SQL behind
-those checks is already written, so the agents never write their own.
-
-| | Scripted engine | Low-code build | Agent team |
-|:--|:--|:--|:--|
-| How it works | Runs the checks in a fixed order and fills a template | Magentic-One's default manager directs a Data Forensics agent and a Driver Investigator | Our own manager: code-based triage, no repeated tool calls, two specialists per approved story, then a Writer |
-| Model | None | Qwen 3 4B, local | Claude Haiku |
-| Time per brief | Instant | About 112 seconds | About 70 to 95 seconds after plan approval |
-| Quality | Traceable numbers; the analytical baseline | About half the scripted engine's recall; some briefs stated no numbers | Key facts on par with the scripted engine on Cardiovela development questions |
-| Decision | **Kept:** fast, model-free briefings | **Dropped:** lower analytical performance | **Kept:** handles open-ended questions |
-
-At the very end, a Writer turns the findings into plain language, and the analyst can ask follow-up questions in their
-own words. That covers anything about that brief and the data behind it. If you ask about a territory or week the
-brief doesn't cover, it offers to run a new one. And if we don't have the data, like on copay changes, it's designed
-to say so instead of forcing a guess.
+those checks is already written, so the agents never have to write their own queries. At the very end, a Writer turns the findings into plain language, and the analyst can ask follow-up questions in their
+own words. Follow-ups covers anything about that brief and the data behind it, but if you ask about a territory or week the brief doesn't cover, the agent will offer to run a new brief to investigate. And if we don't have the data, like on copay changes, it's designed to say so instead of forcing a guess.
 
 ## Demo
 
@@ -96,4 +87,4 @@ this answer right?' prompt and the follow-up box."}
 By our estimate, a first pass takes about three hours, which an analyst would otherwise do by hand every Monday.
 Now, with the agent, it takes about 30 minutes to review what our AI has put out, and that's a big difference in time saved.
 
-Imagine with a team of 20 analysts writing one brief a week each-- that frees up about 50 hours a week, or over 100 days in a year for deep work in another analysis vectors. While these are not official stats as measuring them is the first job of a pilot release ([§5](lessons.qmd)), you can imagine the potential for a multi-agentic platform like ours in an actual production-grade setting to free up time for large teams.
+Imagine with a team of 20 analysts writing one brief a week each-- that frees up about 50 hours a week, or over 100 days in a year for deep work in another analysis vectors. While these are not official stats as measuring them is the first job of a pilot release ([§5](conclusion.qmd)), you can imagine the potential for a multi-agentic platform like ours in an actual production-grade setting to free up time.

@@ -37,14 +37,14 @@ book:
   margin-footer: _margin_logos.md
   chapters:
     - index.qmd
-    - briefing.qmd
-    - forecast.qmd
-    - results.qmd
-    - lessons.qmd
+    - weekly-briefing.qmd
+    - forecast-explanation.qmd
+    - evals-and-results.qmd
+    - conclusion.qmd
     - acknowledgements.qmd
   appendices:
-    - drivers.qmd
-    - miss-split.qmd
+    - commercial-drivers.qmd
+    - forecast-miss-split.qmd
     - glossary.qmd
 
 format:

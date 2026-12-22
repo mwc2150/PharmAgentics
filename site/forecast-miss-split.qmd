@@ -1,3 +1,9 @@
+---
+# The page's old address (before 2026-12-22) redirects here.
+aliases:
+  - miss-split.html
+---
+
 # How the forecast miss is split {#sec-miss-split}
 
 Code splits the miss into parts that add up to it exactly. Rules decide which drivers count; no language model

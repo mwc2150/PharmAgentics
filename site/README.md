@@ -6,22 +6,25 @@ project. Modelled on the Qual2Cast site; the look is the web app's (DESIGN.md at
 
 ## Pages
 
+File names follow the chapter titles. Each renamed page lists its old address under `aliases`, so links to
+`briefing.html` and the like still redirect.
+
 | File | Page |
 | :- | :- |
-| `index.qmd` | §1 Overview: the problem, users and requirements, synthetic data, how it works (the platform, claim tokens, the shared workflow), the demo login |
-| `briefing.qmd` | §2 Weekly Briefing: how a briefing is made, the three builds, the demo, the time it saves |
-| `forecast.qmd` | §3 Forecast Explanation, with the worked example |
-| `results.qmd` | §4 Evals and Results: how we test, then the Briefing and Forecast results |
-| `lessons.qmd` | §5 Conclusion: what we learned, Responsible AI, limits and next steps |
+| `index.qmd` | §1 Overview: the problem, how it works (the platform, claim tokens), users and requirements, synthetic data, the demo login |
+| `weekly-briefing.qmd` | §2 Weekly Briefing: how a briefing is made, the three builds, the demo, the time it saves |
+| `forecast-explanation.qmd` | §3 Forecast Explanation: how an answer is made, the worked example, the two engines, the demo |
+| `evals-and-results.qmd` | §4 Evals and Results: how we test (personas to golden set, planted events), then the Briefing and Forecast results |
+| `conclusion.qmd` | §5 Conclusion: what we learned (three cards), where it falls short, what's next |
 | `acknowledgements.qmd` | Acknowledgements (unnumbered) |
-| `drivers.qmd`, `miss-split.qmd`, `glossary.qmd` | Appendices A to C |
+| `commercial-drivers.qmd`, `forecast-miss-split.qmd`, `glossary.qmd` | Appendices A to C |
 
 Numbers come from the final presentation (December 2026) and, for the Briefing results, the root README's Results
 (2026-12-10). The final presentation is the source of truth for the Forecast numbers.
 
 ## Still to fill in
 
-- **Demo videos.** `briefing.qmd` and `forecast.qmd` each have a commented-out "Demo video" line under `## Demo`;
+- **Demo videos.** `weekly-briefing.qmd` and `forecast-explanation.qmd` each have a commented-out "Demo video" line under `## Demo`;
   replace the comment with the link.
 
 ## Working on it
