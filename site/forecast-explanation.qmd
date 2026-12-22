@@ -1,0 +1,107 @@
+---
+# The page's old address (before 2026-12-22) redirects here.
+aliases:
+  - forecast.html
+---
+
+# Forecast Explanation {#sec-forecast}
+
+::: {.pa-question}
+Why did we miss the forecast, and how much of the miss does each driver explain?
+:::
+
+That's the business question we want to resolve for the forecast team. We split every miss into the drivers we can
+test and quantify their effects, and whatever they can't explain, we leave on the page as an unexplained remainder
+instead of forcing it onto a cause.
+
+## How an answer is made
+
+1. Ask: First, the Commercial Analyst asks why the forecast missed, in plain words.
+2. Confirm the scope: The question is read into a brand, a territory and a range of weeks, and the analyst confirms
+   them before anything actually runs.
+3. Measure the miss: We take the actual TRx minus the forecast on weeks whose actuals are final, and split the miss
+   into drivers plus an unexplained remainder.
+4. Test each driver: We test each driver episode against territories that didn't have one. A gap that is small, was
+   already there before the episode, or points the wrong way gets no credit.
+5. Report and review: Finally, the analyst builds a report from all of this and sends it to the Brand Manager, the
+   Forecasting Manager or both, who approve it, return it or reject it.
+
+## A worked example
+
+Let's walk through one. Take Cardiovela, one of our synthetic brands, nationally in the week of August 24, 2026. The
+forecast was 5,141 TRx, but the actual was only 4,105: a miss of 1,036 TRx, or 20.2% below forecast. We split that
+into three drivers, quantify each one's effect, and leave the rest as the unexplained remainder.
+
+::: {#fig-waterfall}
+{{< include charts/_waterfall.md >}}
+
+From forecast to actual: −1,036 = −655 − 213 − 32 − 136. **Metacora launch:** the brand's basket-share loss since
+launch, applied to the forecast; it hit every territory, so there is no clean control. **Southeast coverage lapse:**
+Southeast's miss beyond what its seven clean controls predict (Southeast missed by 42.2%, its controls by 16.0%).
+**Usual forecast bias:** the forecast's error before the launch. **Unexplained:** the rest, never assigned to a
+driver. Access and supply were tested and ruled out. The axis starts at 3,500 TRx.
+:::
+
+[Appendix B](forecast-miss-split.qmd) gives the rules for each part.
+
+## Two engines, one investigation
+
+We built the forecast explanation two ways, similar to how we set it up for the briefing agent. Both engines run the same investigation code, and the analyst picks one for each
+question.
+
+The Scripted Engine is the default, and here code basically runs everything: it reads the question and any dates in
+it, rules test each driver against clean control territories, and code writes the answer and the report from a
+template. It takes a few seconds and
+needs no model.
+
+We also have an agentic mode: the Agent Engine, which runs on Claude Haiku. The model reads the question, words the answer, and then drafts the report with claim tokens (code still fills every number and intakes any explicit
+dates). The investigation step has exactly the same rules in that the model never accepts or rejects a driver. Since both implementations reach the
+same driver verdicts, the choice of engines comes down to the analyst's question. If the question has clear dates and scope, then Scripted is the right choice. But if the question is more open-ended, and has plain-wording, the Agent engine is more appropriate.
+
+![The scope check from our final demo. The model read "Top 5 largest gaps in 2026" as a ranking of the largest gaps,
+nationally, over 40 weeks, and code checked every field. The analyst can change any of them before the rules
+investigate.](images/scope.png){#fig-scope fig-alt="The Check what will be investigated panel: engine Agent; read by
+the language model, with every field checked by code; period weeks Jan 5, 2026 to Oct 5, 2026, 40 weeks; brand
+Cardiovela; where National; investigation: the rules investigate, code computes every number. Below are the question
+type, Rank the largest gaps, the territory, first week and last week, and the Edit question and Investigate buttons."}
+
+So why is the Agent Engine a mix of code and model? The analyst runs the whole thing, but inside each run there are
+several jobs, and for each one we had to decide whether the model or our code does it. We tested the model on three
+of them and kept it only where it beat our code:
+
+- As the investigator, deciding in step 4 whether each driver is real, it rejected a real driver (the Metacora
+  launch in the worked example above), so the rules stayed.
+- As the advisor, choosing extra checks for a gap no driver explains, picking checks by question type did just as
+  well and faster, so code stayed.
+- As the reader, turning the question into a scope in step 2, it read 92.5% of 40 plain-words questions fully right
+  against 60% for keyword rules, so the model stayed.
+
+So the main takeaway here is that the model reads the question and words the answer, while the investigation always
+stays in tested code, so every driver verdict comes from the rules, not the model.
+
+## Demo
+
+<!-- Demo video: replace this comment with the link, e.g.
+[Watch the Forecast Explanation demo](https://...){.pa-btn2}
+-->
+
+Now let's see it in the demo. In the Commercial Analyst's view, we kept Cardiovela as the brand, picked the Agent
+Engine and asked for the "Top 5 largest gaps in 2026". Before it started investigating, the analyst confirmed what
+the model read: the question's topic, the territory and the weeks (@fig-scope). Over those 40 weeks, Cardiovela
+missed its forecast by 16,872 TRx, and only Great Lakes missed well beyond the rate the other territories shared.
+
+From there we asked a couple of follow-ups. "Show it week by week" gave the gap for every week, and you can click
+any of those numbers to see where the evidence actually comes from. "Split the gap by plan and specialty" put the
+Great Lakes gap mainly in Medicare Part D and Internal Medicine, which the answer said locates the gap but doesn't
+explain it. For each follow-up, the analyst decides whether to pin it to the report, which means that follow-up goes
+into the final report too. We pinned the split, created the report and sent it to the Brand Manager, who sees a
+cleaner, more formal version without the evidence tracing, and can approve it, or write comments to return it to
+the analyst for revision or reject it.
+
+![The answer from our final demo: forecast 190,056 TRx, actual 173,184, a miss of 16,872 over the 40 weeks, with two
+provisional weeks set aside. Solid bars are each territory's miss; outlines are the part beyond what the other
+territories' miss rate predicts.](images/forecast.png){#fig-forecast-app fig-alt="A Forecast answer headed: Largest
+territory misses over the weeks of 2026-01-05 to 2026-10-05: Great Lakes stands out beyond the broad miss. National,
+40 weeks from Jan 5, 2026, 2 provisional weeks set aside. Forecast TRx 190,056, actual TRx 173,184, miss TRx -16,872.
+Below, a bar chart of the miss by territory and beyond its peers: Pacific -3,515, Great Lakes -3,385, Southeast
+-2,994, Mid-Atlantic -1,682, South Central -1,654, New England -1,357, Northwest -1,276 and Mountain -1,009."}

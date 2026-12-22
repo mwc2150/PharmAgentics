@@ -1,0 +1,69 @@
+---
+# The page's old address (before 2026-12-22) redirects here.
+aliases:
+  - lessons.html
+---
+
+# Conclusion {#sec-conclusion}
+
+::: {.pa-question}
+As it turns out, agents can do a commercial analyst's first pass in a way a reviewer can trust.
+:::
+
+## What we learned
+
+:::: {.pa-steps}
+::: {}
+[[1]{.pa-step-no}Where the model earns its place]{.pa-step-name}
+
+[[Model]{.pa-tag} reads and writes · [Code]{.pa-tag} analyses]{.pa-step-example}
+
+[It's great with language, like reading the question and wording the answer, but the analysis itself belongs in
+tested code, which is why both Briefing engines landed on identical results for the planted events.]{.pa-step-note}
+:::
+::: {}
+[[2]{.pa-step-no}Scores need fresh tests]{.pa-step-name}
+
+[Held-out questions: 7 to 23 points lower]{.pa-step-example}
+
+[It's easy to fool yourself with scores on questions you built against, and it was only when we looked at the
+planted events that we caught a bug that slipped past our development questions.]{.pa-step-note}
+:::
+::: {}
+[[3]{.pa-step-no}Assumptions belong on the page]{.pa-step-name}
+
+[Comparison weeks · weeks set aside · what we couldn't explain]{.pa-step-example}
+
+[Writing these right on the page is what actually let a reviewer check an answer instead of taking it on
+faith.]{.pa-step-note}
+:::
+::::
+
+That also emphasizes why HITL is so important for us: people stay in charge the whole way through, so that a brief
+or explanation aligns with what is actually expected.
+
+## Where it falls short
+
+There's still a lot of work to do.
+
+- We've only tested on synthetic data, not yet with a real brand team. Real causes are messier than anything our
+  generator builds in, even the planted events with two causes at once, so our results are an upper bound on what
+  the system would do with a real brand team.
+- The system only tests the drivers it was built for, leaving any other cause unexplained rather than guessing.
+- Scores drop on held-out questions and when two causes overlap, and Forecast doesn't have a held-out test yet.
+
+## What's next
+
+::: {#fig-next}
+```{=html}
+<ol class="pa-flow pa-flow-3">
+  <li><div class="pa-flow-box"><strong>Pilot</strong>One brand team on real data, with their analysts reviewing every answer</div></li>
+  <li><div class="pa-flow-box"><strong>Measure the value</strong>Analyst time saved, and how often reviewers approve the first pass as it is</div></li>
+  <li><div class="pa-flow-box"><strong>Widen testing</strong>A second held-out set for the Briefing; held-out and Lipidara questions for Forecast</div></li>
+</ol>
+```
+
+Where we'd take PharmAgentics next.
+:::
+
+The pilot is where we can validate PharmAgentics's actual capabilities. With real people trying it out, giving us feedback, and us iterating on the next version of the app and agents-- we can then give a better estimate of the time saved by our platform. 
